@@ -813,7 +813,7 @@ a.card:hover { border-color: var(--accent); }
 .pf-sample:hover .play-btn { border-color: var(--accent); color: var(--accent); }
 .pf-sample.is-playing .play-btn { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
 .pf-more { margin: 16px 0 0; font-size: 14px; }
-.pf-more a, .quote-alt a, .rv-empty a { color: var(--accent); }
+.pf-more a, .quote-alt a, .rv-empty a:not(.btn) { color: var(--accent); }
 
 .rv-sum { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
 .rv-avg { font-family: var(--serif); font-weight: 800; font-size: 44px; line-height: 1; }
@@ -1006,14 +1006,14 @@ body > main { flex: 1 0 auto; }
 .how-steps .d { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
 @media (max-width: 720px) { .how-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
 
-/* ---------- mini punch card preview (/book sidebar) ---------- */
-.mini-pc { margin-top: 4px; padding: 12px 14px; border-radius: var(--r-2); border: 1px solid rgba(224,83,61,.3); background: radial-gradient(110% 90% at 0% 0%, rgba(224,83,61,.14), transparent 60%), linear-gradient(145deg, #17151A, #0D0D11); display: grid; gap: 10px; }
-.mini-pc-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.mini-pc-top strong { color: var(--accent-hi); }
-.mini-pc-dots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
-.mini-pc-dots i { aspect-ratio: 1; border-radius: 50%; border: 1px dashed rgba(224,83,61,.45); display: block; }
-.mini-pc-dots i.on { border-style: solid; border-color: var(--accent); background: var(--accent-wash); }
-.mini-pc-dots i.last { border-style: solid; border-color: var(--accent-hi); background: var(--accent-fill); }
+/* ---------- compact 3D punch card preview (/book sidebar) ---------- */
+.punchcard-sm { padding: 14px 16px; border-radius: 8px; margin: 2px 0 4px; box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 22px 42px -20px rgba(0,0,0,.95), 0 0 0 1px rgba(0,0,0,.6); }
+.punchcard-sm .pc-title { font-size: 16px; }
+.punchcard-sm .pc-sub { font-size: 10px; margin-top: 2px; }
+.punchcard-sm .pc-mark { font-size: 13px; }
+.punchcard-sm .punches { gap: 7px; }
+.punchcard-sm .punch { font-size: 9px; }
+.punchcard-sm .pc-bottom { font-size: 10.5px; }
 
 /* ---------- loading skeletons ---------- */
 .skel-list { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
@@ -1074,7 +1074,7 @@ main { animation: pageEnter .3s cubic-bezier(.22, 1, .36, 1) both; }
 .pf-addon-card p { margin: 0; font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
 
 .qb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.qb-reply { font-size: 11.5px; color: var(--ok); padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(127,193,154,.35); background: rgba(127,193,154,.08); }
+.qb-reply { font-size: 11.5px; color: var(--text-2); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--bg-deep); }
 .qb-group { display: grid; gap: 8px; }
 .qb-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
 .qb-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
