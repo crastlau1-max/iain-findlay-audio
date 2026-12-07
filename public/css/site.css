@@ -756,6 +756,8 @@ a.card:hover { border-color: var(--accent); }
   background: linear-gradient(180deg, rgba(9,9,12,.18) 0%, rgba(9,9,12,.58) 58%, var(--bg) 100%);
 }
 .pf-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: center; margin-top: -78px; position: relative; z-index: 2; }
+.pf-cover + .page-head { padding-top: 0; margin-top: -78px; position: relative; z-index: 2; }
+@media (max-width: 720px) { .pf-cover + .page-head { margin-top: -54px; } }
 .pf-avatar { width: 88px; height: 88px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface-3); border: 2px solid var(--line-2); font-family: var(--serif); font-weight: 800; font-size: 32px; color: var(--accent); letter-spacing: .02em; flex: none; }
 .pf-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .pf-name { font-family: var(--serif); font-weight: 800; text-transform: uppercase; font-size: clamp(32px, 4vw, 48px); line-height: 1; }

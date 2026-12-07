@@ -1,6 +1,6 @@
 // Navbar: live status pill (fixed slot, never shifts) and mobile menu.
-import { $, api } from './lib.js?v=29';
-import { initRouter } from './router.js?v=29';
+import { $, api } from './lib.js?v=30';
+import { initRouter } from './router.js?v=30';
 
 const subscribers = new Set();
 let last = null;
@@ -123,6 +123,7 @@ function syncSiteLinks() {
     if (c.soundbetterUrl) document.querySelectorAll('[data-soundbetter], footer a[href*="soundbetter.com"]').forEach(a => { a.href = c.soundbetterUrl; });
     if (c.musoProfileUrl) document.querySelectorAll('footer a[href*="muso.ai"]').forEach(a => { a.href = c.musoProfileUrl; });
     if (c.twitchChannel) document.querySelectorAll('footer a[href*="twitch.tv"]').forEach(a => { a.href = `https://www.twitch.tv/${c.twitchChannel}`; });
+    if (c.heroImage) document.querySelectorAll('.pf-cover img').forEach(img => { if (!img.src.endsWith(c.heroImage)) img.src = c.heroImage; });
   }).catch(() => {});
 }
 export function initNav() {
