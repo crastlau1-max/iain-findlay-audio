@@ -1,6 +1,6 @@
 // Account: projects, profile, password, email verification.
-import { $, $$, el, api, money, toast } from './lib.js?v=19';
-import { initNav, me } from './nav.js?v=19';
+import { $, $$, el, api, money, toast } from './lib.js?v=20';
+import { initNav, me } from './nav.js?v=20';
 
 initNav();
 const q = new URLSearchParams(location.search);

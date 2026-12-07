@@ -1,9 +1,9 @@
 // Booking profile: standardized services, add-ons, interactive quote builder, loyalty card, reviews and FAQ.
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=19';
-import * as player from './player.js?v=19';
-import { initNav } from './nav.js?v=19';
-import { mountLoyaltyCard } from './loyalty-card.js?v=19';
-import { registerCleanup } from './router.js?v=19';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=20';
+import * as player from './player.js?v=20';
+import { initNav } from './nav.js?v=20';
+import { mountLoyaltyCard } from './loyalty-card.js?v=20';
+import { registerCleanup } from './router.js?v=20';
 
 initNav();
 
@@ -128,11 +128,11 @@ export async function mount() {
     const toggleBtn = el('button', { class: 'btn btn-sm addon-toggle', type: 'button', dataset: { addonToggle: a.id } }, '+ Add');
     toggleBtn.addEventListener('click', () => toggleAddOn(a.id));
     return el('article', { class: 'pf-addon-card', dataset: { addonCard: a.id } },
-      el('div', { class: 'pf-svc-top' },
-        el('div', { class: 'pf-svc-title' },
-          el('h4', { class: 'h3' }, a.name),
-          el('span', { class: 'pf-pill' }, `Per ${a.unit}`)),
-        el('span', { class: 'pf-price' }, Number.isInteger(a.rateCents) ? `+${money(a.rateCents)} / ${a.unit}` : 'Custom quote')),
+      el('div', { class: 'pf-addon-head' },
+        el('h4', { class: 'h3' }, a.name),
+        el('div', { class: 'pf-addon-meta' },
+          el('span', { class: 'pf-price' }, Number.isInteger(a.rateCents) ? `+${money(a.rateCents)} / ${a.unit}` : 'Custom quote'),
+          el('span', { class: 'pf-pill' }, `Per ${a.unit}`))),
       a.summary ? el('p', {}, a.summary) : null,
       el('div', { class: 'pf-svc-foot' }, toggleBtn));
   };
