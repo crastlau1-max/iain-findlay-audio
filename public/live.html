@@ -13,8 +13,8 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=31">
-  <link rel="stylesheet" href="/css/site.css?v=31">
+  <link rel="stylesheet" href="/css/fonts.css?v=32">
+  <link rel="stylesheet" href="/css/site.css?v=32">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -36,15 +36,40 @@
   <section class="page-head">
     <div class="wrap">
       <h1 class="display">Live</h1>
+      <p class="lede">Mix breakdowns, live studio sessions, and Q&amp;A on Twitch.</p>
     </div>
   </section>
   <section class="page-body">
-    <div class="wrap" style="max-width:1040px">
-      <div id="live-screen" class="screen"></div>
-      <div class="live-meta">
-        <span id="live-meta-text" class="label">twitch.tv/alrightiain</span>
-        <label id="sim-wrap" class="switch" hidden title="Testing only, shown with ?demo in the address"><input id="sim-toggle" type="checkbox"><span class="track"></span>Preview live state</label>
-        <a class="btn btn-sm" href="https://www.twitch.tv/alrightiain" target="_blank" rel="noopener">Follow on Twitch</a>
+    <div class="wrap live-wrap">
+      <div class="pf-box live-card">
+        <div id="live-screen" class="screen live-screen"></div>
+        <div class="live-meta live-bar">
+          <div class="live-status-info">
+            <span id="live-dot" class="live-dot" aria-hidden="true"></span>
+            <span id="live-meta-text" class="live-meta-txt">twitch.tv/alrightiain</span>
+          </div>
+          <div class="live-bar-acts">
+            <label id="sim-wrap" class="switch" hidden title="Testing only, shown with ?demo in the address"><input id="sim-toggle" type="checkbox"><span class="track"></span>Preview live state</label>
+            <a id="live-follow" class="btn btn-primary btn-sm" href="https://www.twitch.tv/alrightiain" target="_blank" rel="noopener">Follow on Twitch</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="live-info-grid">
+        <div class="pf-box pf-box-pad live-info-card">
+          <div class="hub-kicker">On stream</div>
+          <h2 class="h3">Inside the mix room</h2>
+          <p class="live-info-copy">Watch real multitrack sessions, vocal chains, analog/hybrid routing, and live feedback straight from the studio.</p>
+        </div>
+        <div class="pf-box pf-box-pad live-info-card">
+          <div class="hub-kicker">Work together</div>
+          <h2 class="h3">Offline right now?</h2>
+          <p class="live-info-copy">Explore past releases, book mixing or mastering direct, or join the waitlist for the 3-day Burbank recording course.</p>
+          <div class="live-info-links">
+            <a class="btn btn-sm" href="/book">Book a session</a>
+            <a class="btn btn-sm btn-ghost" href="/credits">Hear credits</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -66,6 +91,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/live-page.js?v=31"></script>
+<script type="module" src="/js/live-page.js?v=32"></script>
 </body>
 </html>

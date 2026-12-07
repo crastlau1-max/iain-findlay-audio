@@ -1249,3 +1249,26 @@ main { animation: pageEnter .3s cubic-bezier(.22, 1, .36, 1) both; }
   .hero-ctas .btn { width: 100%; }
   .qb-pills { grid-template-columns: 1fr; }
 }
+
+/* ---------- live page card & mobile polish ---------- */
+.live-wrap { max-width: 1040px; display: grid; gap: 20px; }
+.live-card { overflow: hidden; }
+.live-screen { border: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+.live-bar { margin-top: 0; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--bg-deep); }
+.live-status-info { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); flex: none; }
+.live-dot.is-live { background: var(--live); box-shadow: 0 0 0 4px rgba(240,69,75,.2); }
+.live-meta-txt { font-size: 13.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-bar-acts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.live-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.live-info-card { display: flex; flex-direction: column; gap: 8px; }
+.live-info-copy { margin: 0; font-size: 14px; color: var(--text-2); line-height: 1.55; }
+.live-info-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+@media (max-width: 720px) {
+  .live-info-grid { grid-template-columns: 1fr; }
+  .live-bar { flex-direction: column; align-items: stretch; padding: 14px 16px; gap: 12px; }
+  .live-bar-acts { width: 100%; }
+  .live-bar-acts .btn { width: 100%; }
+  .live-info-links { display: grid; grid-template-columns: 1fr 1fr; }
+  .live-info-links .btn { width: 100%; }
+}
