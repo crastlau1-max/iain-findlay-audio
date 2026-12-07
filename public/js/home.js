@@ -2,12 +2,12 @@
 const moved = { '#book': '/book', '#loyalty': '/book#loyalty', '#course': '/course', '#live': '/live' };
 if (moved[location.hash]) location.replace(moved[location.hash].replace(/(#.*)?$/, m => location.search + m));
 
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=22';
-import * as player from './player.js?v=22';
-import { initNav, onStatus } from './nav.js?v=22';
-import { mountLoyaltyCard } from './loyalty-card.js?v=22';
-import { mountConsole } from './discography.js?v=22';
-import { registerCleanup } from './router.js?v=22';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=23';
+import * as player from './player.js?v=23';
+import { initNav } from './nav.js?v=23';
+import { mountLoyaltyCard } from './loyalty-card.js?v=23';
+import { mountConsole } from './discography.js?v=23';
+import { registerCleanup } from './router.js?v=23';
 
 initNav();
 const EQ_HTML = '<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>';
@@ -238,31 +238,19 @@ export async function mount() {
   const loyRoot = $('#hub-loyalty');
   if (loyRoot) cleanups.push(mountLoyaltyCard(loyRoot, cfg));
 
-  // ---------- 03 · course & live rooms ----------
+  // ---------- recording course banner ----------
   const c = cfg.course;
   const courseSlot = $('#course-callout');
   if (courseSlot && c) {
-    const details = [c.venue && c.city ? `${c.venue}, ${c.city}` : c.venue || c.city, c.lengthDays ? `${c.lengthDays} days` : null, Number.isInteger(c.priceCents) ? money(c.priceCents) : null].filter(Boolean).join(' · ');
+    const details = [c.venue && c.city ? `${c.venue}, ${c.city}` : c.venue || c.city, c.lengthDays ? `${c.lengthDays} days` : null, c.classSize, Number.isInteger(c.priceCents) ? money(c.priceCents) : null].filter(Boolean).join(' · ');
     courseSlot.replaceChildren(
-      el('div', { class: 'qb-head' },
-        el('span', { class: 'label', style: 'text-transform:uppercase;letter-spacing:.08em' }, 'In-studio workshop'),
-        c.classSize ? el('span', { class: 'label' }, c.classSize) : null),
-      el('h3', { class: 'h2', style: 'font-size:clamp(28px,3vw,38px);margin-top:8px' }, c.title || 'Recording course'),
-      details ? el('p', { class: 'hub-room-copy' }, details) : null,
-      c.days?.length ? el('ul', { class: 'hub-room-days' }, c.days.map((d, i) =>
-        el('li', {}, el('strong', {}, `0${i + 1}`), el('span', {}, (d.topics || []).join(', '))))) : null,
-      el('div', { class: 'hub-room-foot' }, el('a', { class: 'btn btn-primary btn-sm', href: '/course' }, 'View syllabus')));
+      el('div', { class: 'course-band' },
+        el('div', {},
+          el('div', { class: 'label', style: 'text-transform:uppercase;letter-spacing:0.08em' }, 'In-studio workshop'),
+          el('h2', { class: 'h2', style: 'margin-top:6px' }, c.title || 'Recording course'),
+          details ? el('p', { class: 'lede', style: 'margin:10px 0 0' }, details) : null),
+        el('a', { class: 'btn btn-primary', href: '/course' }, 'View syllabus')));
   }
-
-  onStatus(s => {
-    const badge = $('#hub-live-state');
-    const copy = $('#hub-live-copy');
-    if (!badge) return;
-    const live = Boolean(s && s.live);
-    badge.classList.toggle('is-live', live);
-    badge.querySelector('span').textContent = live ? `Live${s.viewers ? ` · ${s.viewers}` : ''}` : 'Off-Air';
-    if (copy && live && s.title) copy.textContent = s.title;
-  });
 
   document.querySelectorAll('[data-soundbetter]').forEach(a => a.href = cfg.soundbetterUrl);
   return () => cleanups.forEach(fn => { try { fn(); } catch {} });

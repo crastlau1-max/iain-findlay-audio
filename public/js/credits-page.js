@@ -1,6 +1,6 @@
-import { $, api } from './lib.js?v=22';
-import { initNav } from './nav.js?v=22';
-import { mountConsole, syncLine } from './discography.js?v=22';
+import { $, api } from './lib.js?v=23';
+import { initNav } from './nav.js?v=23';
+import { mountConsole, syncLine } from './discography.js?v=23';
 
 initNav();
 
