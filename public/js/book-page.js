@@ -1,7 +1,7 @@
 // Booking profile: standardized services, add-ons, interactive quote builder, samples, reviews and FAQ.
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=17';
-import * as player from './player.js?v=17';
-import { initNav, me } from './nav.js?v=17';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=18';
+import * as player from './player.js?v=18';
+import { initNav, me } from './nav.js?v=18';
 
 initNav();
 
@@ -305,18 +305,60 @@ $('#pf-faq').replaceChildren(...faq.map(([q, a]) => el('details', {}, el('summar
     return;
   }
 
-  // Demo mode: start unused, punch 1..N, light final slot when activated, shatter, reset to unused.
+  // Demo mode: start unused, punch 1..9, hit 10 -> instant glass-card bullet shatter revealing fresh card behind it.
   buildSlots(0, false);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const SHARDS = [
-    { clip: 'polygon(0 0, 52% 0, 40% 48%, 0 38%)', tx: '-26px', ty: '-22px', rot: '-16deg' },
-    { clip: 'polygon(52% 0, 100% 0, 100% 42%, 40% 48%)', tx: '28px', ty: '-20px', rot: '14deg' },
-    { clip: 'polygon(0 38%, 40% 48%, 28% 100%, 0 100%)', tx: '-30px', ty: '24px', rot: '-18deg' },
-    { clip: 'polygon(40% 48%, 74% 44%, 64% 100%, 28% 100%)', tx: '-4px', ty: '32px', rot: '9deg' },
-    { clip: 'polygon(74% 44%, 100% 42%, 100% 100%, 64% 100%)', tx: '30px', ty: '22px', rot: '19deg' },
-    { clip: 'polygon(30% 16%, 68% 20%, 58% 64%, 26% 58%)', tx: '6px', ty: '-28px', rot: '-11deg' }
+  // Radial fracture geometry centered on slot #10 (bottom-right star at ~86%, 62%).
+  const IX = 86, IY = 62;
+  const ring = [
+    [0, 0], [34, 0], [66, 0], [100, 0],
+    [100, 32], [100, 64], [100, 100],
+    [70, 100], [36, 100], [0, 100],
+    [0, 68], [0, 34]
   ];
+  const innerFrac = [0.36, 0.34, 0.38, 0.44, 0.48, 0.52, 0.48, 0.45, 0.38, 0.34, 0.36, 0.35];
+  const inner = ring.map(([x, y], i) => [
+    +(IX + (x - IX) * innerFrac[i]).toFixed(1),
+    +(IY + (y - IY) * innerFrac[i]).toFixed(1)
+  ]);
+
+  const SHARDS = [];
+  for (let i = 0; i < ring.length; i++) {
+    const j = (i + 1) % ring.length;
+    const [ix1, iy1] = inner[i], [ix2, iy2] = inner[j];
+    const [ox1, oy1] = ring[i], [ox2, oy2] = ring[j];
+
+    // Inner high-velocity splinter touching the bullet impact point
+    const icx = (IX + ix1 + ix2) / 3, icy = (IY + iy1 + iy2) / 3;
+    const idx = icx - IX, idy = icy - IY;
+    const ilen = Math.hypot(idx, idy) || 1;
+    SHARDS.push({
+      clip: `polygon(${IX}% ${IY}%, ${ix1}% ${iy1}%, ${ix2}% ${iy2}%)`,
+      dx1: `${(idx / ilen * 26).toFixed(1)}px`, dy1: `${(idy / ilen * 22 - 8).toFixed(1)}px`,
+      dx2: `${(idx / ilen * 72).toFixed(1)}px`, dy2: `${(idy / ilen * 46 + 68).toFixed(1)}px`,
+      rx: `${((i % 2 ? 1 : -1) * (42 + (i * 9) % 35))}deg`,
+      ry: `${((i % 3 ? -1 : 1) * (35 + (i * 11) % 40))}deg`,
+      rz: `${((i % 2 ? 1 : -1) * (24 + (i * 7) % 30))}deg`,
+      delay: `${(i % 3) * 12}ms`,
+      dur: `${520 + (i % 4) * 55}ms`
+    });
+
+    // Outer jagged glass plate
+    const ocx = (ix1 + ix2 + ox1 + ox2) / 4, ocy = (iy1 + iy2 + oy1 + oy2) / 4;
+    const odx = ocx - IX, ody = ocy - IY;
+    const olen = Math.hypot(odx, ody) || 1;
+    SHARDS.push({
+      clip: `polygon(${ix1}% ${iy1}%, ${ox1}% ${oy1}%, ${ox2}% ${oy2}%, ${ix2}% ${iy2}%)`,
+      dx1: `${(odx / olen * 18).toFixed(1)}px`, dy1: `${(ody / olen * 15 - 4).toFixed(1)}px`,
+      dx2: `${(odx / olen * 52).toFixed(1)}px`, dy2: `${(ody / olen * 34 + 78).toFixed(1)}px`,
+      rx: `${((i % 2 ? -1 : 1) * (24 + (i * 7) % 24))}deg`,
+      ry: `${((i % 3 ? 1 : -1) * (22 + (i * 9) % 26))}deg`,
+      rz: `${((i % 2 ? -1 : 1) * (14 + (i * 5) % 22))}deg`,
+      delay: `${24 + (i % 4) * 14}ms`,
+      dur: `${620 + (i % 4) * 60}ms`
+    });
+  }
 
   let hovered = false;
   stage.addEventListener('mouseenter', () => { hovered = true; });
@@ -328,52 +370,65 @@ $('#pf-faq').replaceChildren(...faq.map(([q, a]) => el('details', {}, el('summar
     while (document.hidden || hovered) await wait(250);
   }
 
-  function shatter() {
-    card.classList.add('is-shattering');
-    const wrap = el('div', { class: 'pc-shards', 'aria-hidden': 'true' }, SHARDS.map(s => {
-      const sh = el('div', { class: 'pc-shard' });
-      sh.style.clipPath = s.clip;
-      sh.style.setProperty('--tx', s.tx);
-      sh.style.setProperty('--ty', s.ty);
-      sh.style.setProperty('--rot', s.rot);
-      return sh;
-    }));
-    stage.append(wrap);
-    setTimeout(() => wrap.remove(), 750);
+  function shatterFromFullCard() {
+    // Capture the glowing 10/10 card as real fractured glass shards layered ABOVE the fresh card.
+    const layer = el('div', { class: 'pc-shards', 'aria-hidden': 'true' });
+    const flash = el('div', { class: 'pc-impact' });
+    flash.style.left = `${IX}%`;
+    flash.style.top = `${IY}%`;
+    layer.append(flash);
+
+    for (const s of SHARDS) {
+      const clone = card.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+      clone.classList.add('pc-shard-card');
+      clone.style.clipPath = s.clip;
+      clone.style.setProperty('--dx1', s.dx1);
+      clone.style.setProperty('--dy1', s.dy1);
+      clone.style.setProperty('--dx2', s.dx2);
+      clone.style.setProperty('--dy2', s.dy2);
+      clone.style.setProperty('--srx', s.rx);
+      clone.style.setProperty('--sry', s.ry);
+      clone.style.setProperty('--srz', s.rz);
+      clone.style.animationDelay = s.delay;
+      clone.style.animationDuration = s.dur;
+      layer.append(clone);
+    }
+
+    // Immediately swap the underlying card to a fresh unused one so it is revealed behind the flying glass!
+    card.classList.remove('is-unlocked');
+    buildSlots(0, false);
+    if (prog) prog.replaceChildren(el('strong', {}, `0 of ${total}`));
+    card.classList.add('is-revealed');
+
+    stage.append(layer);
+    setTimeout(() => { layer.remove(); card.classList.remove('is-revealed'); }, 900);
   }
 
   (async function loop() {
     while (true) {
-      // Unused card
-      card.classList.remove('is-unlocked', 'is-shattering');
+      card.classList.remove('is-unlocked', 'is-revealed');
       buildSlots(0, false);
       if (prog) prog.replaceChildren(el('strong', {}, `0 of ${total}`));
-      await waitUnpaused(900);
+      await waitUnpaused(850);
 
       // Punch 1 through N-1
       const slots = [...grid.children];
       for (let i = 0; i < total - 1; i++) {
         slots[i].classList.add('on', 'punch-pop');
         if (prog) prog.replaceChildren(el('strong', {}, `${i + 1} of ${total}`));
-        await waitUnpaused(270);
+        await waitUnpaused(250);
       }
 
-      // Final punch activates the glowing reward slot
+      // Punch 10: activate the glowing star and IMMEDIATELY shatter like shot glass
       const last = slots[total - 1];
       last.classList.add('lit', 'punch-pop');
       card.classList.add('is-unlocked');
-      if (prog) prog.replaceChildren(el('strong', {}, `${total} of ${total}`), ` · ${pct}% unlocked`);
-      await waitUnpaused(1700);
-
-      // Shatter and reset to fresh unused card
-      shatter();
-      await wait(700);
-      card.classList.remove('is-shattering', 'is-unlocked');
-      buildSlots(0, false);
-      if (prog) prog.replaceChildren(el('strong', {}, `0 of ${total}`));
-      card.classList.add('is-resetting');
-      await wait(420);
-      card.classList.remove('is-resetting');
+      if (prog) prog.replaceChildren(el('strong', {}, `${total} of ${total}`), ` · ${pct}%`);
+      await wait(140);
+      shatterFromFullCard();
+      await waitUnpaused(1150);
     }
   })();
 })();
