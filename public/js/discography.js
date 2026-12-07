@@ -1,6 +1,6 @@
 // Discography console: role tabs, live search, sort, click to audition.
-import { $, $$, el, api, icons, artwork, badges, formatDate } from './lib.js?v=8';
-import * as player from './player.js?v=8';
+import { $, $$, el, api, icons, artwork, badges, formatDate } from './lib.js?v=9';
+import * as player from './player.js?v=9';
 
 const TABS = [
   ['all', 'All'],
@@ -75,7 +75,7 @@ export function mountConsole(root, { bounded = true, pageSize = null, perPage = 
         el('div', { class: 'al', title: c.album }, c.album),
         el('div', { class: 'ro', title: c.role }, c.role),
         el('div', { class: 'yr' }, c.year || ''),
-        el('button', { class: 'play-btn', type: 'button', 'aria-label': `${playing ? 'Pause' : 'Play'} preview of ${c.title}`, html: playing ? icons.pause : icons.play })
+        el('button', { class: 'play-btn', type: 'button', 'aria-label': `${playing ? 'Pause' : 'Play'} preview of ${c.title}`, html: playing ? EQ_HTML : icons.play })
       );
       row._credit = c;
       list.append(row);
@@ -115,8 +115,8 @@ export function mountConsole(root, { bounded = true, pageSize = null, perPage = 
   });
 
   async function load() {
-    if (!state.rows.length) {
-      list.replaceChildren(...Array.from({ length: 8 }, () => el('div', { class: 'skel sm', style: 'margin:8px 12px' })));
+    if (!state.data) {
+      list.replaceChildren(...Array.from({ length: 8 }, () => el('li', { class: 'skel sm', style: 'margin:8px 12px', 'aria-hidden': 'true' })));
     }
     const req = ++state.req;
     const params = new URLSearchParams({ category: state.category, q: state.q, sort: state.sort });
