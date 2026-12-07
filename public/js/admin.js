@@ -1,5 +1,5 @@
 // Seller side dashboard: overview, clients, sessions, rate locks, bookings, settings.
-import { $, $$, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=14';
+import { $, $$, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=15';
 
 const view = $('#view');
 let settingsCache = null;
@@ -44,7 +44,9 @@ const statusPill = s => el('span', { class: `pill ${s === 'paid' ? 'green' : s =
   { paid: 'Paid', deposit_paid: 'Deposit paid', pending: 'Awaiting payment', cancelled: 'Cancelled', demo: 'Preview mode' }[s] || s);
 
 // ---------- auth ----------
+let unreadTimer = null;
 function showLogin(hint) {
+  if (unreadTimer) { clearInterval(unreadTimer); unreadTimer = null; }
   $('#login').hidden = false;
   view.replaceChildren();
   $$('.admin-tabs, .admin-tabs-mobile').forEach(n => n.hidden = true);
@@ -83,10 +85,9 @@ window.addEventListener('hashchange', route);
 // ---------- overview ----------
 async function renderOverview() {
   refreshUnread();
-  const [s, cl, bk] = await Promise.all([call('/summary'), call('/clients'), call('/bookings')]);
+  const [s, cl] = await Promise.all([call('/summary'), call('/clients')]);
   const close = cl.clients.filter(c => !c.activeLock && c.punches >= c.bookingsRequired - 2 && c.countedSessions > 0).slice(0, 8);
   const locks = cl.clients.filter(c => c.activeLock).slice(0, 8);
-  const owing = bk.bookings.filter(b => b.status === 'deposit_paid');
   view.replaceChildren(
     el('div', { class: 'a-head' }, el('div', {}, el('h1', {}, 'Overview'), el('div', { class: 'sub' }, s.stripe ? 'Stripe is connected.' : 'Stripe is not connected yet, so checkout runs in preview mode.'))),
     el('div', { class: 'tiles' },
@@ -293,9 +294,11 @@ async function renderProject(id) {
   const thread = el('div', { class: 'thread', id: 'thread' }, p.messages.map(m =>
     el('div', { class: `msg ${m.from === 'iain' ? 'me' : m.from === 'system' ? 'sys' : 'them'}` }, rich(m.body),
       m.from !== 'system' ? el('div', { class: 'meta' }, `${m.from === 'iain' ? 'You' : (p.client.name || 'Client')} · ${when(m.at)}`) : el('span', { class: 'meta' }, ` · ${when(m.at)}`))));
-  const ta = el('textarea', { class: 'input', placeholder: 'Reply to the client. They get an email with a link back here.' });
+  const ta = el('textarea', { class: 'input', maxlength: 4000, placeholder: 'Reply to the client. They get an email with a link back here.' });
   const send = el('button', { class: 'btn btn-primary', type: 'button' }, 'Send');
-  send.addEventListener('click', async () => { if (!ta.value.trim()) return; send.disabled = true; await call(`/projects/${p.id}/messages`, { method: 'POST', body: { body: ta.value } }).finally(() => send.disabled = false); renderProject(p.id); });
+  const doSend = async () => { if (!ta.value.trim()) return; send.disabled = true; await call(`/projects/${p.id}/messages`, { method: 'POST', body: { body: ta.value } }).finally(() => send.disabled = false); renderProject(p.id); };
+  send.addEventListener('click', doSend);
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) doSend(); });
 
   // proposal builder, prefilled from the request and your rates
   const rate = sid => (p.rates.services || []).find(x => x.id === sid)?.rateCents;
@@ -560,7 +563,8 @@ async function start() {
   call('/settings').then(s => { settingsCache = s; }).catch(() => {});
   route();
   refreshUnread();
-  setInterval(() => { if (!document.hidden) refreshUnread(); }, 30000);
+  if (unreadTimer) clearInterval(unreadTimer);
+  unreadTimer = setInterval(() => { if (!document.hidden) refreshUnread(); }, 30000);
 }
 start();
 

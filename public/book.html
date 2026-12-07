@@ -13,8 +13,8 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=14">
-  <link rel="stylesheet" href="/css/site.css?v=14">
+  <link rel="stylesheet" href="/css/fonts.css?v=15">
+  <link rel="stylesheet" href="/css/site.css?v=15">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -46,7 +46,6 @@
     <div class="pf-tabs" role="tablist" aria-label="Profile">
       <button role="tab" type="button" data-tab="services" aria-selected="true">Services</button>
       <button role="tab" type="button" data-tab="overview" aria-selected="false">Overview</button>
-      <button role="tab" type="button" data-tab="samples" aria-selected="false">Samples</button>
       <button role="tab" type="button" data-tab="reviews" aria-selected="false">Reviews <span id="rev-count" class="n"></span></button>
       <button role="tab" type="button" data-tab="faq" aria-selected="false">FAQ</button>
     </div>
@@ -63,12 +62,6 @@
         <div id="pf-selected" class="pf-covers"></div>
       </div>
       <div class="pf-panel" data-panel="services"><div id="pf-services" class="pf-services"></div></div>
-      <div class="pf-panel" data-panel="samples" hidden>
-        <div class="pf-box">
-          <ul id="pf-samples" class="pf-samples"></ul>
-          <div class="pf-box-foot"><a href="/credits">Browse full catalog →</a></div>
-        </div>
-      </div>
       <div class="pf-panel" data-panel="reviews" hidden><div id="pf-reviews"></div></div>
       <div class="pf-panel" data-panel="faq" hidden>
         <div class="pf-box pf-box-pad"><div id="pf-faq" class="pf-faq"></div></div>
@@ -97,7 +90,7 @@
         <a id="qb-cta" class="btn btn-primary" href="/book/request">Continue to request</a>
         <p class="quote-fine">No charge until you accept a proposal · 2 revision rounds included</p>
       </div>
-      <div class="quote-card quote-card-sm">
+      <div id="loyalty" class="quote-card quote-card-sm">
         <h2 class="h3">Loyalty</h2>
         <div class="punchcard punchcard-sm" aria-hidden="true">
           <div class="pc-top">
@@ -136,6 +129,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/book-page.js?v=14"></script>
+<script type="module" src="/js/book-page.js?v=15"></script>
 </body>
 </html>

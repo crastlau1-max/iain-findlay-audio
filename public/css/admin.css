@@ -1,6 +1,6 @@
 /* Seller side dashboard. Builds on site.css tokens. */
 .admin .admin-main { padding-top: calc(var(--nav-h) + 32px); padding-bottom: 80px; }
-.admin body::before { display: none; }
+body.admin::before { display: none; }
 .admin-tabs a.on { color: var(--text); background: rgba(255,255,255,.06); }
 .admin-tabs-mobile { display: none; position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 40; background: rgba(9,9,12,.95); border-bottom: 1px solid var(--line); padding: 8px var(--gutter); gap: 6px; overflow-x: auto; }
 .admin-tabs-mobile a { padding: 8px 12px; border-radius: var(--r-1); color: var(--text-2); font-size: 14px; white-space: nowrap; }

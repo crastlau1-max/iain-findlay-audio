@@ -61,7 +61,7 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 body.deck-open { padding-bottom: var(--deck-h); }
 
@@ -646,13 +646,10 @@ body:not(.deck-open) .toast { bottom: 24px; }
 .prose ul { padding-left: 20px; }
 .prose li { margin: 6px 0; }
 .prose strong { color: var(--text); font-weight: 600; }
-.prose a { color: var(--accent); }
+.prose a:not(.btn) { color: var(--accent); }
 .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
 .toc a { height: 34px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r-1); font-size: 14px; color: var(--text-2); }
 .toc a:hover { border-color: var(--accent); color: var(--accent); }
-
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
-.reveal.in { opacity: 1; transform: none; }
 
 /* reserved space so late loading data never moves anchors */
 .marquee { min-height: 74px; }
@@ -699,6 +696,7 @@ body:not(.deck-open) .toast { bottom: 24px; }
 .display { line-height: 0.88; }
 .h2 { line-height: 0.95; }
 .brand-name { font-weight: 700; letter-spacing: 0.04em; font-size: 24px; }
+@media (max-width: 560px) { .brand-name { font-size: 21px; } }
 .hero h1 em, .page-head h1 em, .h2 .italic, .pc-mark { font-style: normal; }
 .plaque.lead .t { line-height: 1; }
 
@@ -953,7 +951,7 @@ body > main { flex: 1 0 auto; }
 .drop-sub { font-size: 12.5px; color: var(--muted); }
 .file-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .file-list:empty { display: none; }
-.file-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--surface-2); font-size: 14px; }
+.file-list li { display: grid; grid-template-columns: 1fr; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--surface-2); font-size: 14px; }
 .file-list .fn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file-list .fs { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .file-list a.fn { color: var(--text); }

@@ -1,6 +1,6 @@
 // Persistent transport deck: one <audio>, Web Audio stereo metering at display rate,
 // transform-only animation (scaleX / translateX) so nothing triggers layout.
-import { $, el, icons, artwork, toast } from './lib.js?v=14';
+import { $, el, icons, artwork, toast } from './lib.js?v=15';
 
 const listeners = new Set();
 const state = { credit: null, queue: [], playing: false, ctx: null, analysers: null, connected: false, raf: 0, levels: [0, 0], peaks: [0, 0], peakHold: [0, 0], dragging: false };
@@ -159,13 +159,17 @@ function bindScrub() {
     state.dragging = true; refs.bar.classList.add('dragging'); refs.bar.setPointerCapture(e.pointerId); seekTo(e.clientX);
   });
   refs.bar.addEventListener('pointermove', e => { if (state.dragging) seekTo(e.clientX); });
-  refs.bar.addEventListener('pointerup', e => {
+  const endDrag = e => {
     if (!state.dragging) return;
-    const p = seekTo(e.clientX);
     state.dragging = false; refs.bar.classList.remove('dragging');
-    if (Number.isFinite(audio.duration)) audio.currentTime = p * audio.duration;
+    if (e.type === 'pointerup') {
+      const p = seekTo(e.clientX);
+      if (Number.isFinite(audio.duration)) audio.currentTime = p * audio.duration;
+    }
     loop();
-  });
+  };
+  refs.bar.addEventListener('pointerup', endDrag);
+  refs.bar.addEventListener('pointercancel', endDrag);
   refs.bar.addEventListener('keydown', e => {
     if (!Number.isFinite(audio.duration)) return;
     if (e.key === 'ArrowRight') audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
@@ -257,7 +261,10 @@ audio.addEventListener('error', () => { if (audio.getAttribute('src')) fail(); }
 
 document.addEventListener('keydown', e => {
   if (!state.credit) return;
-  if (e.key === 'Escape') { close(); return; }
+  if (e.key === 'Escape') {
+    if (document.querySelector('dialog[open], #mobile-menu.open')) return;
+    close(); return;
+  }
   if (e.target.closest('input, textarea, select, button, [role="slider"], dialog')) return;
   if (e.code === 'Space') { e.preventDefault(); toggle(); }
   else if (e.key === 'm' || e.key === 'M') { toggleMute(); }

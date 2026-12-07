@@ -1,5 +1,5 @@
 // Navbar: live status pill (fixed slot, never shifts) and mobile menu.
-import { $, api } from './lib.js?v=14';
+import { $, api } from './lib.js?v=15';
 
 const subscribers = new Set();
 let last = null;
@@ -58,6 +58,7 @@ function accountLinks(user) {
   if (menu && !$('#menu-acct')) {
     const a = document.createElement('a');
     a.id = 'menu-acct'; a.href = href; a.textContent = label;
+    if (location.pathname === '/account' || location.pathname === '/signin') a.setAttribute('aria-current', 'page');
     menu.append(a);
   }
 }
@@ -75,7 +76,8 @@ function attachCounters(root = document) {
 }
 
 function bindTablists() {
-  document.querySelectorAll('[role="tablist"]').forEach(list => {
+  document.querySelectorAll('[role="tablist"]:not([data-tabbound])').forEach(list => {
+    list.dataset.tabbound = '1';
     list.addEventListener('keydown', e => {
       const tabs = [...list.querySelectorAll('[role="tab"]:not([hidden])')];
       const idx = tabs.indexOf(document.activeElement);
@@ -93,24 +95,24 @@ function bindTablists() {
   });
 }
 
+let revealObserver = null;
 function bindReveals() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
   const targets = document.querySelectorAll('section.block, .course-band, .how-steps, .pf-svc, .c-day');
   if (!targets.length) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver(entries => {
+  revealObserver ||= new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
       entry.target.classList.add('is-visible');
-      io.unobserve(entry.target);
+      revealObserver.unobserve(entry.target);
     });
   }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
   targets.forEach(el => {
     if (el.dataset.revealBound) return;
     el.dataset.revealBound = '1';
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.92) return;
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return;
     el.classList.add('reveal');
-    io.observe(el);
+    revealObserver.observe(el);
   });
 }
 
@@ -120,7 +122,7 @@ export function initNav() {
   attachCounters();
   bindTablists();
   bindReveals();
-  new MutationObserver(() => { attachCounters(); bindReveals(); }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(() => { attachCounters(); bindTablists(); bindReveals(); }).observe(document.body, { childList: true, subtree: true });
   const btn = $('#menu-btn');
   const menu = $('#mobile-menu');
   if (btn && menu) {

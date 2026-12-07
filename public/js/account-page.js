@@ -1,6 +1,6 @@
 // Account: projects, profile, password, email verification.
-import { $, $$, el, api, money, toast } from './lib.js?v=14';
-import { initNav, me } from './nav.js?v=14';
+import { $, $$, el, api, money, toast } from './lib.js?v=15';
+import { initNav, me } from './nav.js?v=15';
 
 initNav();
 const q = new URLSearchParams(location.search);
@@ -78,7 +78,7 @@ async function loadLoyalty() {
     const lock = loyalty.activeLock;
     const msg = lock
       ? `Active loyalty rate lock: ${lock.discountPercent}% off (${lock.remaining} project${lock.remaining === 1 ? '' : 's'} left until ${new Date(lock.expiresAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}).`
-      : `Loyalty card: ${loyalty.punches} of ${loyalty.bookingsRequired} paid sessions toward your next 25% rate lock.`;
+      : `Loyalty card: ${loyalty.punches} of ${loyalty.bookingsRequired} paid sessions toward your next ${loyalty.discountPercent || 25}% rate lock.`;
     box.replaceChildren(
       el('span', {}, msg),
       loyalty.cardUrl ? el('a', { class: 'btn btn-sm', href: loyalty.cardUrl }, 'View punch card') : null

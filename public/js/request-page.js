@@ -1,6 +1,6 @@
 // Quote request in four steps: service, project, account, review.
-import { $, $$, el, api, icons, dropZone, uploadFile, bytes } from './lib.js?v=14';
-import { initNav, me } from './nav.js?v=14';
+import { $, $$, el, api, icons, dropZone, uploadFile, bytes } from './lib.js?v=15';
+import { initNav, me } from './nav.js?v=15';
 
 initNav();
 const form = $('#rq-form');
@@ -129,8 +129,12 @@ form.addEventListener('submit', async e => {
     await sendFiles(r.id);
     location.href = `/project/${r.id}?new=1`;
   } catch (x) {
-    errBox.textContent = x.status === 401 && step === 3 ? 'Sign in again to send this request.' : x.message;
-    if (x.status === 401 && step === 3) { user = null; paintAccount(); go(2); }
+    if (x.status === 401 && step === 3) {
+      user = null; paintAccount(); go(2);
+      errBox.textContent = 'Sign in again to send this request.';
+    } else {
+      errBox.textContent = x.message;
+    }
   } finally { next.disabled = false; }
 });
 // Files go up one at a time after the project exists. A failed file doesn't block the request.

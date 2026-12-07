@@ -1,6 +1,6 @@
 // Discography console: role tabs, live search, sort, click to audition.
-import { $, $$, el, api, icons, artwork, badges, formatDate } from './lib.js?v=14';
-import * as player from './player.js?v=14';
+import { $, $$, el, api, icons, artwork, badges, formatDate } from './lib.js?v=15';
+import * as player from './player.js?v=15';
 
 const TABS = [
   ['all', 'All'],
@@ -55,6 +55,7 @@ export function mountConsole(root, { bounded = true, pageSize = null, perPage = 
     $$('.tab', tabs).forEach(t => { t.querySelector('.n').textContent = counts[t.dataset.cat] ?? 0; });
     list.replaceChildren();
     if (!credits.length) {
+      pager.hidden = true;
       const msg = state.q ? `Nothing matches “${state.q}”.` : 'No credits in this category in the current sync yet.';
       list.append(el('li', { class: 'rows-empty' }, msg));
       return;
@@ -80,9 +81,6 @@ export function mountConsole(root, { bounded = true, pageSize = null, perPage = 
       row._credit = c;
       list.append(row);
     });
-    if (false) {
-      list.append(el('li', { class: 'rows-foot', html: `Showing Muso.ai's top ${loadedCount} of ${totalCount} credits. <a href="${window.__musoUrl || '#'}" target="_blank" rel="noopener">See every credit on Muso.ai</a>` }));
-    }
   }
 
   const pager = $('.pager', root);

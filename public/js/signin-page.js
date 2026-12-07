@@ -1,6 +1,6 @@
 // Sign in, create account, forgot password and reset password on one page.
-import { $, $$, api } from './lib.js?v=14';
-import { initNav, me } from './nav.js?v=14';
+import { $, $$, api } from './lib.js?v=15';
+import { initNav, me } from './nav.js?v=15';
 
 initNav();
 const q = new URLSearchParams(location.search);
@@ -22,6 +22,7 @@ if ((mode === 'signin' || mode === 'signup') && await me()) location.replace(nex
 $('#auth-form').addEventListener('submit', async e => {
   e.preventDefault();
   const errBox = $('#form-error'); errBox.textContent = '';
+  $('#auth-ok').hidden = true;
   const btn = $('#auth-btn'); btn.disabled = true;
   const email = $('#f-email').value, password = $('#f-pass').value;
   if ((mode === 'signup' || mode === 'reset') && password !== $('#f-pass2').value) { errBox.textContent = 'Passwords don\'t match.'; btn.disabled = false; $('#f-pass2').focus(); return; }

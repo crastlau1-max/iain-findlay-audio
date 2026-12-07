@@ -1,7 +1,7 @@
 // Client project page: thread, proposal, payment, delivery approval, revisions and review.
 // Opens by project id for a signed in client, or by the private token link from older emails.
-import { $, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=14';
-import { initNav, me } from './nav.js?v=14';
+import { $, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=15';
+import { initNav, me } from './nav.js?v=15';
 
 initNav();
 
@@ -87,7 +87,7 @@ function reviewCard() {
   let stars = 0;
   const row = el('div', { class: 'star-input', role: 'radiogroup', 'aria-label': 'Rating' });
   const paint = () => [...row.children].forEach((b, i) => { b.textContent = i < stars ? '★' : '☆'; b.setAttribute('aria-checked', String(i + 1 === stars)); });
-  for (let i = 1; i <= 5; i++) row.append(el('button', { type: 'button', role: 'radio', 'aria-label': `${i} star${i > 1 ? 's' : ''}`, onclick: () => { stars = i; paint(); } }, '☆'));
+  for (let i = 1; i <= 5; i++) row.append(el('button', { type: 'button', role: 'radio', 'aria-checked': 'false', 'aria-label': `${i} star${i > 1 ? 's' : ''}`, onclick: () => { stars = i; paint(); } }, '☆'));
   const text = el('textarea', { class: 'input', rows: 4, placeholder: 'How did it go?', maxlength: 2000 });
   const send = el('button', { class: 'btn btn-primary', type: 'button' }, 'Post review');
   send.addEventListener('click', async () => {
@@ -163,14 +163,16 @@ function filesCard() {
       const picked = drop.files();
       if (!picked.length) return toast('Choose a file first.');
       send.disabled = true; bar.hidden = false;
-      const total = picked.reduce((s, f) => s + f.size, 0); let done = 0;
+      const total = picked.reduce((s, f) => s + f.size, 0); let done = 0, failed = 0, lastErr = '';
       for (const [i, f] of picked.entries()) {
         send.textContent = `Uploading ${i + 1} of ${picked.length}`;
         try { data = await uploadFile(`/api/projects/${token}/files`, f, p => { bar.firstChild.style.width = `${Math.round((done + f.size * p) / total * 100)}%`; }); }
-        catch (e) { toast(`${f.name}: ${e.message}`); }
+        catch (e) { failed += 1; lastErr = `${f.name}: ${e.message}`; }
         done += f.size;
       }
-      render(); toast('Upload finished.');
+      render();
+      if (failed) toast(failed === 1 ? lastErr : `${failed} of ${picked.length} files failed to upload.`);
+      else toast('Upload finished.');
     });
     body.append(el('div', { style: 'margin-top:14px;display:grid;gap:10px;justify-items:start' }, drop.node, bar, send));
   }

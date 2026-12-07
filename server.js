@@ -159,7 +159,10 @@ app.get('/api/cover/:id', async (req, res) => {
   try {
     const file = await cacheCover(id, src);
     res.set('Cache-Control', 'public, max-age=2592000');
-    res.type(fs.readFileSync(file).subarray(0, 4).toString('hex').startsWith('89504e47') ? 'png' : 'jpg');
+    const head = Buffer.alloc(4);
+    const fd = fs.openSync(file, 'r');
+    try { fs.readSync(fd, head, 0, 4, 0); } finally { fs.closeSync(fd); }
+    res.type(head.toString('hex').startsWith('89504e47') ? 'png' : 'jpg');
     res.sendFile(path.basename(file), { root: COVER_DIR });
   } catch {
     res.redirect(302, src); // fall back to the original host

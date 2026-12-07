@@ -1,7 +1,7 @@
 // Booking profile: standardized services, add-ons, interactive quote builder, samples, reviews and FAQ.
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=14';
-import * as player from './player.js?v=14';
-import { initNav } from './nav.js?v=14';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=15';
+import * as player from './player.js?v=15';
+import { initNav } from './nav.js?v=15';
 
 initNav();
 
@@ -22,11 +22,10 @@ show(readTab());
 addEventListener('popstate', () => show(readTab()));
 addEventListener('hashchange', () => show(readTab()));
 
-const [cfg, stats, hl, top, rv] = await Promise.all([
+const [cfg, stats, hl, rv] = await Promise.all([
   api('/api/config'),
   api('/api/credits/stats'),
   api('/api/credits/highlights?limit=8'),
-  api('/api/credits?sort=popularity&category=mixing&limit=12'),
   api('/api/reviews').catch(() => ({ count: 0, average: null, reviews: [] }))
 ]);
 $$('[data-soundbetter]').forEach(a => { a.href = cfg.soundbetterUrl; });
@@ -226,19 +225,7 @@ function syncQuoteUI() {
 }
 syncQuoteUI();
 
-// ---------- samples ----------
-const sampleCredits = top.credits.slice(0, 12);
-function sampleRow(c) {
-  const btn = el('button', { class: 'play-btn', type: 'button', 'aria-label': `Play ${c.title}`, html: icons.play });
-  const li = el('li', { class: 'pf-sample', dataset: { id: c.id } }, artwork(c.artworkUrl, ''),
-    el('div', { class: 'txt' }, el('div', { class: 't' }, c.title), el('div', { class: 'a' }, `${c.artist} · ${c.role}`)), btn);
-  li.addEventListener('click', () => player.play(c, sampleCredits));
-  return li;
-}
-$('#pf-samples').replaceChildren(...sampleCredits.map(sampleRow));
-const EQ_HTML = '<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>';
 player.onChange(({ id, playing }) => {
-  $$('.pf-sample').forEach(r => { const on = playing && r.dataset.id === id; r.classList.toggle('is-playing', on); r.querySelector('.play-btn').innerHTML = on ? EQ_HTML : icons.play; });
   $$('.pf-cover-tile').forEach(t => t.classList.toggle('is-playing', playing && t.dataset.id === id));
 });
 
