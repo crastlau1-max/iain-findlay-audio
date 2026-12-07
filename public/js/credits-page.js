@@ -1,6 +1,6 @@
-import { $, api } from './lib.js?v=15';
-import { initNav } from './nav.js?v=15';
-import { mountConsole, syncLine } from './discography.js?v=15';
+import { $, api } from './lib.js?v=16';
+import { initNav } from './nav.js?v=16';
+import { mountConsole, syncLine } from './discography.js?v=16';
 
 initNav();
 const cfg = await api('/api/config');
