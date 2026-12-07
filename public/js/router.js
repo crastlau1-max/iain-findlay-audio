@@ -1,13 +1,13 @@
 // Persistent-audio client-side router for main public pages.
 // Keeps <header> and the <audio> transport deck mounted so playback never interrupts on navigation.
-import { $, $$ } from './lib.js?v=21';
+import { $, $$ } from './lib.js?v=22';
 
 const ROUTES = {
-  '/': './home.js?v=21',
-  '/credits': './credits-page.js?v=21',
-  '/book': './book-page.js?v=21',
-  '/course': './course-page.js?v=21',
-  '/live': './live-page.js?v=21',
+  '/': './home.js?v=22',
+  '/credits': './credits-page.js?v=22',
+  '/book': './book-page.js?v=22',
+  '/course': './course-page.js?v=22',
+  '/live': './live-page.js?v=22',
   '/terms': null
 };
 
@@ -28,11 +28,6 @@ function syncHeader(pathname) {
     if (href === pathname) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  const bookBtn = $('.nav-book');
-  if (bookBtn) {
-    if (pathname === '/book') { bookBtn.href = '/book/request'; bookBtn.textContent = 'Request a quote'; }
-    else { bookBtn.href = '/book'; bookBtn.textContent = 'Book'; }
-  }
   const menu = $('#mobile-menu'), btn = $('#menu-btn');
   if (menu?.classList.contains('open')) {
     menu.classList.remove('open');
