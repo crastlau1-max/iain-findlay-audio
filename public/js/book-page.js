@@ -1,7 +1,7 @@
 // Booking profile: tabs for overview, services, samples, reviews and FAQ, with a quote card.
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=7';
-import * as player from './player.js?v=7';
-import { initNav } from './nav.js?v=7';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=8';
+import * as player from './player.js?v=8';
+import { initNav } from './nav.js?v=8';
 
 initNav();
 

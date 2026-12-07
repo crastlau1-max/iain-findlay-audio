@@ -1,5 +1,5 @@
 // Navbar: live status pill (fixed slot, never shifts) and mobile menu.
-import { $, api } from './lib.js?v=7';
+import { $, api } from './lib.js?v=8';
 
 const subscribers = new Set();
 let last = null;
@@ -93,12 +93,34 @@ function bindTablists() {
   });
 }
 
+function bindReveals() {
+  const targets = document.querySelectorAll('section.block, .course-band, .how-steps, .pf-svc, .c-day');
+  if (!targets.length) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      io.unobserve(entry.target);
+    });
+  }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+  targets.forEach(el => {
+    if (el.dataset.revealBound) return;
+    el.dataset.revealBound = '1';
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92) return;
+    el.classList.add('reveal');
+    io.observe(el);
+  });
+}
+
 export function initNav() {
   ensureAccountSlot();
   me().then(accountLinks);
   attachCounters();
   bindTablists();
-  new MutationObserver(() => attachCounters()).observe(document.body, { childList: true, subtree: true });
+  bindReveals();
+  new MutationObserver(() => { attachCounters(); bindReveals(); }).observe(document.body, { childList: true, subtree: true });
   const btn = $('#menu-btn');
   const menu = $('#mobile-menu');
   if (btn && menu) {
