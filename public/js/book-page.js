@@ -1,7 +1,7 @@
 // Booking profile: standardized services, add-ons, interactive quote builder, samples, reviews and FAQ.
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=10';
-import * as player from './player.js?v=10';
-import { initNav } from './nav.js?v=10';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=11';
+import * as player from './player.js?v=11';
+import { initNav } from './nav.js?v=11';
 
 initNav();
 

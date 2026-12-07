@@ -1,7 +1,7 @@
 // Live page: the Twitch player is always on the page. When the channel is offline,
 // Twitch shows its own offline screen and past broadcasts.
-import { $, api } from './lib.js?v=10';
-import { onStatus, refreshStatus, renderPill } from './nav.js?v=10';
+import { $, api } from './lib.js?v=11';
+import { onStatus, refreshStatus, renderPill } from './nav.js?v=11';
 
 export function mountLive(channel) {
   const screen = $('#live-screen');

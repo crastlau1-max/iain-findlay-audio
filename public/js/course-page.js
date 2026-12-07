@@ -1,7 +1,7 @@
 // Recording course page. Everything comes from config/studio.json → course;
 // anything not filled in yet shows as "To be announced".
-import { $, $$, el, api, money } from './lib.js?v=10';
-import { initNav } from './nav.js?v=10';
+import { $, $$, el, api, money } from './lib.js?v=11';
+import { initNav } from './nav.js?v=11';
 
 initNav();
 

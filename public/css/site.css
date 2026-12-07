@@ -753,8 +753,8 @@ a.card:hover { border-color: var(--accent); }
 /* ---------- booking profile ---------- */
 .pf-cover { height: clamp(140px, 22vw, 240px); margin-top: var(--nav-h); overflow: hidden; border-bottom: 1px solid var(--line); }
 .pf-cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; filter: brightness(.55) saturate(.85); }
-.pf-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: end; margin-top: -44px; position: relative; }
-.pf-avatar { width: 112px; height: 112px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface-3); border: 4px solid var(--bg); font-family: var(--serif); font-weight: 800; font-size: 40px; color: var(--accent); letter-spacing: .02em; }
+.pf-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: center; margin-top: 18px; position: relative; }
+.pf-avatar { width: 112px; height: 112px; margin-top: -64px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface-3); border: 4px solid var(--bg); font-family: var(--serif); font-weight: 800; font-size: 40px; color: var(--accent); letter-spacing: .02em; }
 .pf-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .pf-name { font-family: var(--serif); font-weight: 800; text-transform: uppercase; font-size: clamp(32px, 4vw, 48px); line-height: 1; }
 .pf-sub { color: var(--text-2); font-size: 15px; margin-top: 6px; }
@@ -762,8 +762,8 @@ a.card:hover { border-color: var(--accent); }
 .pf-meta .stars, .stars { color: var(--accent); letter-spacing: 1px; }
 .pf-actions { padding-bottom: 6px; }
 @media (max-width: 720px) {
-  .pf-head { grid-template-columns: 1fr; gap: 12px; margin-top: -40px; }
-  .pf-avatar { width: 84px; height: 84px; font-size: 30px; }
+  .pf-head { grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+  .pf-avatar { width: 84px; height: 84px; margin-top: -52px; font-size: 30px; }
   .pf-actions .btn { width: 100%; }
 }
 
@@ -972,7 +972,7 @@ body > main { flex: 1 0 auto; }
 .c-sessions li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .c-when { font-weight: 600; }
 .c-instructor { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: start; }
-.c-avatar { width: 84px; height: 84px; font-size: 30px; border-color: var(--surface-3); }
+.c-avatar { width: 84px; height: 84px; margin-top: 0; font-size: 30px; border-color: var(--surface-3); }
 .c-artists { margin: 12px 0 0; font-size: 14px; color: var(--text-2); }
 .c-links { display: flex; gap: 18px; margin-top: 12px; font-size: 14px; }
 .c-links a { color: var(--accent); }
