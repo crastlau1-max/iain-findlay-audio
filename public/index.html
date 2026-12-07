@@ -13,9 +13,9 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=20">
+  <link rel="stylesheet" href="/css/fonts.css?v=21">
   <link rel="preload" as="image" href="/assets/studio-room.jpg">
-  <link rel="stylesheet" href="/css/site.css?v=20">
+  <link rel="stylesheet" href="/css/site.css?v=21">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -52,16 +52,16 @@
     </div>
   </section>
 
-  <section class="block hub-section" aria-labelledby="hub-work-title">
+  <section id="work" class="block hub-section" aria-labelledby="hub-work-title">
     <div class="wrap">
       <div class="section-head hub-head">
         <div>
           <div class="hub-kicker">01 · Catalog</div>
-          <h2 id="hub-work-title" class="h2">Selected work</h2>
+          <h2 id="hub-work-title" class="h2">Credits</h2>
         </div>
-        <p class="sync-note"><a href="/credits">Explore all credits →</a></p>
+        <button id="hub-credits-toggle" class="btn btn-sm" type="button" aria-expanded="false" aria-controls="hub-console-wrap">Show all credits</button>
       </div>
-      <div class="pf-box">
+      <div id="hub-credits-compact" class="pf-box">
         <ul id="hub-credits" class="rows hub-rows" aria-live="polite">
           <li class="skel sm" style="margin:8px 12px" aria-hidden="true"></li>
           <li class="skel sm" style="margin:8px 12px" aria-hidden="true"></li>
@@ -69,8 +69,11 @@
         </ul>
         <div class="pf-box-foot hub-box-foot">
           <span class="label" id="hub-credits-meta">Click any track to audition in the player</span>
-          <a href="/credits">Browse full catalog →</a>
+          <button id="hub-credits-toggle-foot" class="link-btn" type="button">Expand full catalog ↓</button>
         </div>
+      </div>
+      <div id="hub-console-wrap" hidden>
+        <div id="hub-console"></div>
       </div>
     </div>
   </section>
@@ -161,6 +164,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/home.js?v=20"></script>
+<script type="module" src="/js/home.js?v=21"></script>
 </body>
 </html>

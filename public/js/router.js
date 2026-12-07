@@ -1,13 +1,13 @@
 // Persistent-audio client-side router for main public pages.
 // Keeps <header> and the <audio> transport deck mounted so playback never interrupts on navigation.
-import { $, $$ } from './lib.js?v=20';
+import { $, $$ } from './lib.js?v=21';
 
 const ROUTES = {
-  '/': './home.js?v=20',
-  '/credits': './credits-page.js?v=20',
-  '/book': './book-page.js?v=20',
-  '/course': './course-page.js?v=20',
-  '/live': './live-page.js?v=20',
+  '/': './home.js?v=21',
+  '/credits': './credits-page.js?v=21',
+  '/book': './book-page.js?v=21',
+  '/course': './course-page.js?v=21',
+  '/live': './live-page.js?v=21',
   '/terms': null
 };
 
@@ -110,6 +110,20 @@ export function initRouter() {
     if (url.origin !== location.origin) return;
     const path = normPath(url.pathname);
     if (!(path in ROUTES)) return;
+    // Clicking Credits in the nav expands & scrolls to the inline Credits catalog on the homepage
+    if (path === '/credits' && a.closest('.nav-links, #mobile-menu')) {
+      e.preventDefault();
+      if (normPath(location.pathname) === '/') {
+        const toggle = $('#hub-credits-toggle');
+        if (toggle && toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+        else $('#work')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const menu = $('#mobile-menu'), btn = $('#menu-btn');
+        if (menu?.classList.contains('open')) { menu.classList.remove('open'); btn?.setAttribute('aria-expanded', 'false'); }
+      } else {
+        navigate('/?credits=open#work', { push: true });
+      }
+      return;
+    }
     if (path === normPath(location.pathname) && url.search === location.search && !url.hash) {
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: 'smooth' });

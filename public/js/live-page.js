@@ -1,6 +1,6 @@
-import { api } from './lib.js?v=20';
-import { initNav } from './nav.js?v=20';
-import { mountLive } from './live.js?v=20';
+import { api } from './lib.js?v=21';
+import { initNav } from './nav.js?v=21';
+import { mountLive } from './live.js?v=21';
 
 initNav();
 

@@ -1,12 +1,13 @@
 // Studio Hub homepage: hero plaques, metrics, 5-track playable catalog preview, booking + 3D loyalty card, course & live.
-const moved = { '#book': '/book', '#loyalty': '/book#loyalty', '#course': '/course', '#live': '/live', '#work': '/credits' };
+const moved = { '#book': '/book', '#loyalty': '/book#loyalty', '#course': '/course', '#live': '/live' };
 if (moved[location.hash]) location.replace(moved[location.hash].replace(/(#.*)?$/, m => location.search + m));
 
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=20';
-import * as player from './player.js?v=20';
-import { initNav, onStatus } from './nav.js?v=20';
-import { mountLoyaltyCard } from './loyalty-card.js?v=20';
-import { registerCleanup } from './router.js?v=20';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=21';
+import * as player from './player.js?v=21';
+import { initNav, onStatus } from './nav.js?v=21';
+import { mountLoyaltyCard } from './loyalty-card.js?v=21';
+import { mountConsole } from './discography.js?v=21';
+import { registerCleanup } from './router.js?v=21';
 
 initNav();
 const EQ_HTML = '<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>';
@@ -148,9 +149,15 @@ export async function mount() {
     })(t0);
   }
 
-  // ---------- 01 · selected work (5 playable credits) ----------
+  // ---------- 01 · expandable / contractable credits catalog ----------
   const hubList = $('#hub-credits');
+  const compactBox = $('#hub-credits-compact');
+  const consoleWrap = $('#hub-console-wrap');
+  const consoleRoot = $('#hub-console');
+  const toggleBtn = $('#hub-credits-toggle');
+  const toggleFoot = $('#hub-credits-toggle-foot');
   const hubCredits = top.credits.filter(c => c.hasPreview).slice(0, 5);
+
   if (hubList) {
     const nowState = player.current();
     hubList.replaceChildren(...hubCredits.map((c, i) => {
@@ -170,6 +177,29 @@ export async function mount() {
     }));
     const meta = $('#hub-credits-meta');
     if (meta) meta.textContent = `Showing 5 of ${stats.totalCount} credits · Audio keeps playing as you browse`;
+    if (toggleBtn) toggleBtn.textContent = `Show all ${stats.totalCount} credits`;
+  }
+
+  let expanded = false;
+  let consoleMounted = false;
+  function setExpanded(next, scrollToSection = false) {
+    expanded = next;
+    if (expanded && !consoleMounted && consoleRoot) {
+      consoleMounted = true;
+      mountConsole(consoleRoot, { bounded: true, perPage: 50 });
+    }
+    if (compactBox) compactBox.hidden = expanded;
+    if (consoleWrap) consoleWrap.hidden = !expanded;
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-expanded', String(expanded));
+      toggleBtn.textContent = expanded ? 'Collapse credits' : `Show all ${stats.totalCount} credits`;
+    }
+    if (scrollToSection) $('#work')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  toggleBtn?.addEventListener('click', () => setExpanded(!expanded, expanded));
+  toggleFoot?.addEventListener('click', () => setExpanded(true, true));
+  if (new URLSearchParams(location.search).get('credits') === 'open' || location.hash === '#work') {
+    setExpanded(true, true);
   }
 
   // Sync play state for plaques + hub rows

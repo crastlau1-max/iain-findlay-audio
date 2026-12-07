@@ -1,7 +1,7 @@
 // Client project page: thread, proposal, payment, delivery approval, revisions and review.
 // Opens by project id for a signed in client, or by the private token link from older emails.
-import { $, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=20';
-import { initNav, me } from './nav.js?v=20';
+import { $, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=21';
+import { initNav, me } from './nav.js?v=21';
 
 initNav();
 
