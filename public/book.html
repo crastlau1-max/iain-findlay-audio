@@ -13,8 +13,8 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=18">
-  <link rel="stylesheet" href="/css/site.css?v=18">
+  <link rel="stylesheet" href="/css/fonts.css?v=19">
+  <link rel="stylesheet" href="/css/site.css?v=19">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -93,25 +93,25 @@
       <div id="loyalty" class="quote-card quote-card-sm">
         <div class="qb-head">
           <h2 class="h3">Loyalty</h2>
-          <span id="loy-tag" class="qb-reply">Preview</span>
+          <span data-loy-tag class="qb-reply">Preview</span>
         </div>
-        <div id="loy-stage" class="pc-stage">
-          <div id="loy-card" class="punchcard punchcard-sm" aria-hidden="true">
+        <div class="pc-stage">
+          <div class="punchcard punchcard-sm" aria-hidden="true">
             <div class="pc-top">
-              <div><div class="pc-title">Studio Card</div><div id="loy-sub" class="pc-sub">Direct bookings</div></div>
+              <div><div class="pc-title">Studio Card</div><div data-loy-sub class="pc-sub">Direct bookings</div></div>
               <div class="pc-mark"><span data-loy="discountPercent">25</span>% OFF</div>
             </div>
-            <div id="loy-punches" class="punches">
+            <div class="punches">
               <span class="punch">1</span><span class="punch">2</span><span class="punch">3</span><span class="punch">4</span><span class="punch">5</span>
               <span class="punch">6</span><span class="punch">7</span><span class="punch">8</span><span class="punch">9</span><span class="punch reward">★</span>
             </div>
             <div class="pc-bottom">
-              <span id="loy-progress"><strong>0 of <span data-loy="bookingsRequired">10</span></strong></span>
+              <span data-loy-progress><strong>0 of <span data-loy="bookingsRequired">10</span></strong></span>
               <span><span data-loy="projectLimit">3</span> projects · <span data-loy="windowDays">30</span>d</span>
             </div>
           </div>
         </div>
-        <p id="loy-copy"><span data-loy="discountPercent">25</span>% off up to <span data-loy="projectLimit">3</span> projects for <span data-loy="windowDays">30</span> days after <span data-loy="bookingsRequired">10</span> paid bookings. <a href="/terms#loyalty">Terms</a></p>
+        <p data-loy-copy><span data-loy="discountPercent">25</span>% off up to <span data-loy="projectLimit">3</span> projects for <span data-loy="windowDays">30</span> days after <span data-loy="bookingsRequired">10</span> paid bookings. <a href="/terms#loyalty">Terms</a></p>
       </div>
       <p class="quote-alt"><a data-soundbetter href="https://soundbetter.com/profiles/57541-iain-findlay" target="_blank" rel="noopener">Also on SoundBetter</a></p>
     </aside>
@@ -134,6 +134,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/book-page.js?v=18"></script>
+<script type="module" src="/js/book-page.js?v=19"></script>
 </body>
 </html>

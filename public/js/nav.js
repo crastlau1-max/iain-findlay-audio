@@ -1,5 +1,6 @@
 // Navbar: live status pill (fixed slot, never shifts) and mobile menu.
-import { $, api } from './lib.js?v=18';
+import { $, api } from './lib.js?v=19';
+import { initRouter } from './router.js?v=19';
 
 const subscribers = new Set();
 let last = null;
@@ -116,7 +117,11 @@ function bindReveals() {
   });
 }
 
+let navBound = false;
 export function initNav() {
+  if (navBound) return;
+  navBound = true;
+  initRouter();
   ensureAccountSlot();
   me().then(accountLinks);
   attachCounters();

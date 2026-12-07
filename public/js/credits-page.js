@@ -1,13 +1,20 @@
-import { $, api } from './lib.js?v=18';
-import { initNav } from './nav.js?v=18';
-import { mountConsole, syncLine } from './discography.js?v=18';
+import { $, api } from './lib.js?v=19';
+import { initNav } from './nav.js?v=19';
+import { mountConsole, syncLine } from './discography.js?v=19';
 
 initNav();
-const cfg = await api('/api/config');
-window.__musoUrl = cfg.musoProfileUrl;
-const root = $('#console');
-root.addEventListener('catalog', e => {
-  $('#sync-note').innerHTML = syncLine(e.detail, cfg.musoProfileUrl);
-  $('#count').textContent = e.detail.totalCount;
-}, { once: true });
-mountConsole(root, { bounded: false, perPage: 50 });
+
+export async function mount() {
+  const cfg = await api('/api/config');
+  window.__musoUrl = cfg.musoProfileUrl;
+  const root = $('#console');
+  if (!root) return;
+  root.addEventListener('catalog', e => {
+    const note = $('#sync-note'), cnt = $('#count');
+    if (note) note.innerHTML = syncLine(e.detail, cfg.musoProfileUrl);
+    if (cnt) cnt.textContent = e.detail.totalCount;
+  }, { once: true });
+  mountConsole(root, { bounded: false, perPage: 50 });
+}
+
+if (!window.__spaBoot) mount();

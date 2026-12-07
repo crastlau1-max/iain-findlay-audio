@@ -13,9 +13,9 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=18">
+  <link rel="stylesheet" href="/css/fonts.css?v=19">
   <link rel="preload" as="image" href="/assets/studio-room.jpg">
-  <link rel="stylesheet" href="/css/site.css?v=18">
+  <link rel="stylesheet" href="/css/site.css?v=19">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -52,14 +52,95 @@
     </div>
   </section>
 
-  <section class="block" aria-labelledby="svc-title">
+  <section class="block hub-section" aria-labelledby="hub-work-title">
     <div class="wrap">
-      <div class="section-head">
-        <h2 id="svc-title" class="h2">Services</h2>
-        <p class="sync-note"><a href="/credits">See all credits</a></p>
+      <div class="section-head hub-head">
+        <div>
+          <div class="hub-kicker">01 · Catalog</div>
+          <h2 id="hub-work-title" class="h2">Selected work</h2>
+        </div>
+        <p class="sync-note"><a href="/credits">Explore all credits →</a></p>
       </div>
-      <div id="svc-cards" class="cards"></div>
-      <div id="course-callout" style="margin-top:32px"></div>
+      <div class="pf-box">
+        <ul id="hub-credits" class="rows hub-rows" aria-live="polite">
+          <li class="skel sm" style="margin:8px 12px" aria-hidden="true"></li>
+          <li class="skel sm" style="margin:8px 12px" aria-hidden="true"></li>
+          <li class="skel sm" style="margin:8px 12px" aria-hidden="true"></li>
+        </ul>
+        <div class="pf-box-foot hub-box-foot">
+          <span class="label" id="hub-credits-meta">Click any track to audition in the player</span>
+          <a href="/credits">Browse full catalog →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block hub-section" aria-labelledby="svc-title">
+    <div class="wrap">
+      <div class="section-head hub-head">
+        <div>
+          <div class="hub-kicker">02 · Studio Booking</div>
+          <h2 id="svc-title" class="h2">Work direct</h2>
+        </div>
+        <p class="sync-note"><a href="/book">Full booking profile →</a></p>
+      </div>
+      <div class="hub-book">
+        <div class="pf-box hub-svc-box">
+          <div id="svc-cards" class="hub-svc-list"></div>
+          <div class="hub-svc-foot">
+            <div id="hub-addons-note" class="label">Optional add-ons: Vocal Tuning · Live Drum Recording</div>
+            <a class="btn btn-primary btn-sm" href="/book">Build a quote</a>
+          </div>
+        </div>
+        <div id="hub-loyalty" class="pf-box pf-box-pad hub-loy-box">
+          <div class="qb-head">
+            <h3 class="h3">Loyalty</h3>
+            <span data-loy-tag class="qb-reply">Preview</span>
+          </div>
+          <div class="pc-stage">
+            <div class="punchcard punchcard-sm" aria-hidden="true">
+              <div class="pc-top">
+                <div><div class="pc-title">Studio Card</div><div data-loy-sub class="pc-sub">Direct bookings</div></div>
+                <div class="pc-mark"><span data-loy="discountPercent">25</span>% OFF</div>
+              </div>
+              <div class="punches">
+                <span class="punch">1</span><span class="punch">2</span><span class="punch">3</span><span class="punch">4</span><span class="punch">5</span>
+                <span class="punch">6</span><span class="punch">7</span><span class="punch">8</span><span class="punch">9</span><span class="punch reward">★</span>
+              </div>
+              <div class="pc-bottom">
+                <span data-loy-progress><strong>0 of <span data-loy="bookingsRequired">10</span></strong></span>
+                <span><span data-loy="projectLimit">3</span> projects · <span data-loy="windowDays">30</span>d</span>
+              </div>
+            </div>
+          </div>
+          <p data-loy-copy class="hub-loy-copy"><span data-loy="discountPercent">25</span>% off up to <span data-loy="projectLimit">3</span> projects for <span data-loy="windowDays">30</span> days after <span data-loy="bookingsRequired">10</span> paid bookings. <a href="/terms#loyalty">Terms</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block hub-section" aria-labelledby="hub-rooms-title">
+    <div class="wrap">
+      <div class="section-head hub-head">
+        <div>
+          <div class="hub-kicker">03 · In the Studio</div>
+          <h2 id="hub-rooms-title" class="h2">Course &amp; Live</h2>
+        </div>
+      </div>
+      <div class="hub-rooms">
+        <div id="course-callout" class="pf-box pf-box-pad hub-room"></div>
+        <div id="live-callout" class="pf-box pf-box-pad hub-room">
+          <div class="qb-head">
+            <span class="label" style="text-transform:uppercase;letter-spacing:.08em">Twitch stream</span>
+            <span id="hub-live-state" class="hub-live-badge"><i class="dot"></i><span>Off-Air</span></span>
+          </div>
+          <h3 class="h2" style="font-size:clamp(28px,3vw,38px);margin-top:8px">Live mix sessions</h3>
+          <p id="hub-live-copy" class="hub-room-copy">Watch real mixing and engineering sessions from the Los Angeles studio on twitch.tv/alrightiain.</p>
+          <div class="hub-room-foot">
+            <a class="btn btn-sm" href="/live">Open live room</a>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -80,6 +161,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/home.js?v=18"></script>
+<script type="module" src="/js/home.js?v=19"></script>
 </body>
 </html>
