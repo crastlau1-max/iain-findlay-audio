@@ -6,7 +6,14 @@
   "soundbetterUrl": "https://soundbetter.com/profiles/57541-iain-findlay",
   "twitchChannel": "alrightiain",
   "heroImage": "/assets/studio-room.jpg",
+  "portraitImage": "/assets/iain-findlay-portrait.jpg",
   "currency": "usd",
+  "revisionRateCents": null,
+  "availability": {
+    "status": "open",
+    "label": "Booking open",
+    "note": ""
+  },
   "services": [
     {
       "id": "mixing",

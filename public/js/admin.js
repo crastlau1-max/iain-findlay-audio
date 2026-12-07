@@ -1,5 +1,5 @@
 // Seller side dashboard: overview, clients, sessions, rate locks, bookings, settings.
-import { $, $$, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=27';
+import { $, $$, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=28';
 
 const view = $('#view');
 let settingsCache = null;
@@ -504,7 +504,32 @@ async function renderReviews() {
 
 // ---------- course ----------
 async function renderCourse() {
-  const { course: c } = await call('/course');
+  const { course: c, signups = [] } = await call('/course');
+
+  const signupRows = signups.map(s => {
+    const sel = el('select', { class: 'input', style: 'height:32px;font-size:12.5px;padding:0 24px 0 8px' },
+      ['new', 'contacted', 'enrolled', 'archived'].map(st => el('option', { value: st, selected: s.status === st }, st[0].toUpperCase() + st.slice(1))));
+    sel.addEventListener('change', async () => {
+      await call(`/course/signups/${s.id}`, { method: 'PATCH', body: { status: sel.value } });
+      toast('Status updated');
+    });
+    const del = el('button', { class: 'mini-btn danger', type: 'button', title: 'Remove signup' }, '×');
+    del.addEventListener('click', async () => {
+      if (!confirm(`Remove signup from ${s.name}?`)) return;
+      await call(`/course/signups/${s.id}`, { method: 'DELETE' });
+      toast('Signup removed'); renderCourse();
+    });
+    return el('div', { class: 'signup-row' },
+      el('div', { style: 'min-width:0' },
+        el('div', { class: 'strong' }, s.name, ' ', el('a', { class: 'muted', style: 'font-weight:400;font-size:13px', href: `mailto:${s.email}` }, s.email)),
+        el('div', { class: 'muted', style: 'font-size:12.5px;margin-top:2px' },
+          [s.sessionStart ? `Preferred: ${s.sessionStart}` : 'Waitlist / next open date', s.experience, s.phone, fmtDate(s.createdAt)].filter(Boolean).join(' · ')),
+        s.note ? el('div', { style: 'font-size:13px;color:var(--text-2);margin-top:4px;white-space:pre-wrap' }, s.note) : null),
+      el('div', { class: 'signup-act' }, sel, del));
+  });
+  const signupsPanel = panel(`Signups & waitlist (${signups.length})`, el('div', { class: 'panel-b' },
+    signups.length ? el('div', { class: 'cs-list' }, signupRows) : el('p', { class: 'muted', style: 'margin:0;font-size:14px' }, 'No course inquiries yet. Submissions from /course appear here.')));
+
   const sessionsBox = el('div', { class: 'cs-list' });
   const addSessionRow = (s = {}) => {
     const row = el('div', { class: 'cs-row' },
@@ -517,6 +542,17 @@ async function renderCourse() {
     sessionsBox.append(row);
   };
   (c.sessions || []).forEach(addSessionRow);
+
+  const daysBox = el('div', { class: 'cs-list' });
+  const addDayRow = (d = {}) => {
+    const row = el('div', { class: 'day-edit-row' },
+      field('Day title', el('input', { class: 'input', 'data-k': 'title', placeholder: 'Day one', value: d.title || '' })),
+      field('Hours (optional)', el('input', { class: 'input', 'data-k': 'hours', placeholder: 'Uses daily hours', value: d.hours || '' })),
+      field('Topics (one per line)', el('textarea', { class: 'input', 'data-k': 'topics', rows: 3, placeholder: 'Signal flow\nConsole\nMicrophones', value: (d.topics || []).join('\n') })),
+      el('button', { class: 'mini-btn danger', type: 'button', style: 'height:38px', title: 'Remove day', onclick: () => row.remove() }, '×'));
+    daysBox.append(row);
+  };
+  (c.days || []).forEach(addDayRow);
 
   const faqBox = el('div', { class: 'cs-list' });
   const addFaqRow = (f = {}) => {
@@ -532,6 +568,9 @@ async function renderCourse() {
     panel('Upcoming class dates', el('div', { class: 'panel-b', style: 'display:grid;gap:12px' },
       sessionsBox,
       el('div', {}, el('button', { class: 'mini-btn', type: 'button', onclick: () => addSessionRow() }, '+ Add class date')))),
+    panel('Curriculum (days & topics)', el('div', { class: 'panel-b', style: 'display:grid;gap:12px' },
+      daysBox,
+      el('div', {}, el('button', { class: 'mini-btn', type: 'button', onclick: () => addDayRow({ title: `Day ${daysBox.children.length + 1}` }) }, '+ Add day')))),
     panel('Course details & location', el('div', { class: 'panel-b' },
       el('div', { class: 'settings-grid' },
         field('Title', el('input', { class: 'input', name: 'title', value: c.title || '' }), 'field'),
@@ -564,6 +603,11 @@ async function renderCourse() {
       note: $('[data-k="note"]', r).value,
       full: $('[data-k="full"]', r).checked
     })).filter(s => s.start);
+    const days = [...daysBox.children].map(r => ({
+      title: $('[data-k="title"]', r).value,
+      hours: $('[data-k="hours"]', r).value,
+      topics: $('[data-k="topics"]', r).value.split(/\r?\n/).map(x => x.trim()).filter(Boolean)
+    })).filter(d => d.title.trim() || d.topics.length);
     const faq = [...faqBox.children].map(r => ({
       q: $('[data-k="q"]', r).value,
       a: $('[data-k="a"]', r).value
@@ -573,7 +617,7 @@ async function renderCourse() {
       price: fd.price.trim() === '' ? null : fd.price.replace(/[$,\s]/g, ''),
       gear: fd.gear.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
       policies: fd.policies.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
-      sessions, faq
+      sessions, days, faq
     };
     await call('/course', { method: 'PUT', body });
     toast('Course saved'); renderCourse();
@@ -581,28 +625,58 @@ async function renderCourse() {
 
   view.replaceChildren(
     el('div', { class: 'a-head' },
-      el('div', {}, el('h1', {}, 'Recording course'), el('div', { class: 'sub' }, 'Dates, venue, pricing and FAQ shown on /course. Blank fields display as "To be announced".')),
+      el('div', {}, el('h1', {}, 'Recording course'), el('div', { class: 'sub' }, 'Signups, dates, curriculum, venue, pricing and FAQ shown on /course.')),
       el('a', { class: 'btn btn-sm', href: '/course', target: '_blank', rel: 'noopener' }, 'View /course →')),
-    form);
+    signupsPanel, form);
 }
 
 // ---------- settings ----------
 async function renderSettings() {
   const [s, creditStatus] = await Promise.all([call('/settings'), api('/api/credits/status').catch(() => null)]);
   settingsCache = s;
-  const svcRow = (item, group, hasTurnaround) => el('div', { class: `svc-edit-row${hasTurnaround ? '' : ' no-turn'}` },
+  const avail = s.availability || { status: 'open', label: 'Booking open', note: '' };
+  const svcRow = item => el('div', { class: 'svc-edit-row' },
     field(`${item.name} (per ${item.unit})`,
-      el('div', { class: 'money' }, el('span', {}, '$'), el('input', { class: 'input', name: `${group}.${item.id}.rate`, inputmode: 'decimal', placeholder: 'Custom quote', value: Number.isInteger(item.rateCents) ? item.rateCents / 100 : '' })), 'field'),
-    hasTurnaround ? field('Turnaround', el('input', { class: 'input', name: `${group}.${item.id}.turnaround`, placeholder: '3–5 days', value: item.turnaround || '' }), 'field') : null,
-    field('Short description', el('input', { class: 'input', name: `${group}.${item.id}.summary`, placeholder: 'Shown on / and /book', value: item.summary || '' }), 'field'));
+      el('div', { class: 'money' }, el('span', {}, '$'), el('input', { class: 'input', name: `services.${item.id}.rate`, inputmode: 'decimal', placeholder: 'Custom quote', value: Number.isInteger(item.rateCents) ? item.rateCents / 100 : '' })), 'field'),
+    field('Turnaround', el('input', { class: 'input', name: `services.${item.id}.turnaround`, placeholder: '3–5 days', value: item.turnaround || '' }), 'field'),
+    field('Short description', el('input', { class: 'input', name: `services.${item.id}.summary`, placeholder: 'Shown on / and /book', value: item.summary || '' }), 'field'));
+
+  const addonsBox = el('div', { class: 'cs-list' });
+  const addAddonRow = (a = {}) => {
+    const row = el('div', { class: 'addon-edit-row', dataset: { addonId: a.id || '' } },
+      field('Name', el('input', { class: 'input', 'data-k': 'name', placeholder: 'e.g. Rush Delivery', value: a.name || '' })),
+      field('Unit', el('input', { class: 'input', 'data-k': 'unit', placeholder: 'song / session', value: a.unit || 'song' })),
+      field('Rate', el('div', { class: 'money' }, el('span', {}, '$'), el('input', { class: 'input', 'data-k': 'rate', inputmode: 'decimal', placeholder: 'Custom quote', value: Number.isInteger(a.rateCents) ? a.rateCents / 100 : '' }))),
+      field('Short description', el('input', { class: 'input', 'data-k': 'summary', placeholder: 'Shown on /book', value: a.summary || '' })),
+      el('label', { class: 'cs-full' }, el('input', { type: 'checkbox', 'data-k': 'visible', checked: !a.hidden }), ' Show'),
+      el('button', { class: 'mini-btn danger', type: 'button', style: 'height:38px', title: 'Remove add-on', onclick: () => row.remove() }, '×'));
+    addonsBox.append(row);
+  };
+  (s.addOns || []).forEach(addAddonRow);
+
+  const availSel = el('select', { class: 'input', name: 'availability.status' }, [
+    ['open', 'Booking open'],
+    ['limited', 'Limited slots'],
+    ['waitlist', 'Waitlist only']
+  ].map(([v, t]) => el('option', { value: v, selected: avail.status === v }, t)));
+
   const form = el('form', {},
+    panel('Booking availability', el('div', { class: 'panel-b settings-grid' },
+      field('Status', availSel, 'field'),
+      field('Status label', el('input', { class: 'input', name: 'availability.label', placeholder: 'e.g. Booking for May', value: avail.label || '' }), 'field'),
+      field('Optional note', el('input', { class: 'input', name: 'availability.note', placeholder: 'e.g. Next open slot: May 12', value: avail.note || '' }), 'field'))),
     panel('Services & add-ons', el('div', { class: 'panel-b', style: 'display:grid;gap:14px' },
-      ...s.services.map(x => svcRow(x, 'services', true)),
-      el('div', { class: 'help', style: 'margin:4px 0 0;font-weight:600;color:var(--text-2)' }, 'Optional add-ons'),
-      ...s.addOns.map(x => svcRow(x, 'addOns', false)),
-      el('p', { class: 'help' }, 'Leave a rate blank to show "Custom quote" on the site. Stripe checkout activates once every chosen service has a rate and Stripe is connected.'))),
-    panel('Payment', el('div', { class: 'panel-b settings-grid' },
+      ...s.services.map(svcRow),
+      el('div', { class: 'help', style: 'margin:4px 0 0;font-weight:600;color:var(--text-2)' }, 'Optional add-ons (uncheck "Show" to temporarily hide without deleting)'),
+      addonsBox,
+      el('div', {}, el('button', { class: 'mini-btn', type: 'button', onclick: () => addAddonRow({ unit: 'song' }) }, '+ Add add-on')),
+      el('p', { class: 'help', style: 'margin:0' }, 'Leave a rate blank to show "Custom quote" on the site. Stripe checkout activates once every chosen service has a rate and Stripe is connected.'))),
+    panel('Deliverables & stem checklist', el('div', { class: 'panel-b settings-grid' },
+      field('Included with every mix (one per line)', el('textarea', { class: 'input', name: 'includedDeliverables', rows: 5, value: (s.includedDeliverables || []).join('\n') }), 'field'),
+      field('Stem export guidelines (one per line)', el('textarea', { class: 'input', name: 'guidelines', rows: 5, value: (s.guidelines || []).join('\n') }), 'field'))),
+    panel('Payment & policies', el('div', { class: 'panel-b settings-grid' },
       field('Deposit percent', el('input', { class: 'input', name: 'depositPercent', type: 'number', min: 10, max: 100, value: s.depositPercent }), 'field'),
+      field('Extra revision rate (per hour, shown on /terms)', el('div', { class: 'money' }, el('span', {}, '$'), el('input', { class: 'input', name: 'revisionRate', inputmode: 'decimal', placeholder: 'Agreed rate', value: Number.isInteger(s.revisionRateCents) ? s.revisionRateCents / 100 : '' })), 'field'),
       field('Dropbox file request link', el('input', { class: 'input', name: 'dropboxUrl', placeholder: 'https://www.dropbox.com/request/...', value: s.dropboxUrl.startsWith('[') ? '' : s.dropboxUrl }), 'field'))),
     panel('Loyalty card', el('div', { class: 'panel-b' },
       el('div', { class: 'settings-grid' },
@@ -611,21 +685,76 @@ async function renderSettings() {
         field('Discounted projects per window', el('input', { class: 'input', name: 'loyalty.projectLimit', type: 'number', min: 1, value: s.loyalty.projectLimit }), 'field'),
         field('Discount percent', el('input', { class: 'input', name: 'loyalty.discountPercent', type: 'number', min: 1, max: 100, value: s.loyalty.discountPercent }), 'field')),
       el('p', { class: 'help' }, 'The punch card, the loyalty section and the terms page all update to match. Windows already open keep their original terms.'))),
+    panel('Profile, links & featured artists', el('div', { class: 'panel-b', style: 'display:grid;gap:14px' },
+      el('div', { class: 'settings-grid' },
+        field('City', el('input', { class: 'input', name: 'city', placeholder: 'Los Angeles', value: s.city || '' }), 'field'),
+        field('Twitch handle', el('input', { class: 'input', name: 'twitchChannel', placeholder: 'alrightiain', value: s.twitchChannel || '' }), 'field'),
+        field('SoundBetter URL', el('input', { class: 'input', name: 'soundbetterUrl', placeholder: 'https://soundbetter.com/...', value: s.soundbetterUrl || '' }), 'field'),
+        field('Muso.ai profile URL', el('input', { class: 'input', name: 'musoProfileUrl', placeholder: 'https://muso.ai/profile/...', value: s.musoProfileUrl || '' }), 'field')),
+      field('Featured artists (one per line)', el('textarea', { class: 'input', name: 'featuredArtists', rows: 4, value: (s.featuredArtists || []).join('\n') }), 'field'))),
     el('div', { class: 'a-actions' }, el('button', { class: 'btn btn-primary', type: 'submit' }, 'Save settings')));
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const body = { services: {}, addOns: {}, loyalty: {} };
+    const body = { services: {}, loyalty: {}, availability: {} };
     for (const [k, v] of new FormData(form)) {
       const [g, key, prop] = k.split('.');
-      if (prop && (g === 'services' || g === 'addOns')) {
-        body[g][key] ||= {};
-        body[g][key][prop] = prop === 'rate' ? (v.trim() === '' ? null : v.replace(/[$,\s]/g, '')) : v;
-      } else if (key && g === 'loyalty') body.loyalty[key] = v;
-      else body[k] = v;
+      if (prop && g === 'services') {
+        body.services[key] ||= {};
+        body.services[key][prop] = prop === 'rate' ? (v.trim() === '' ? null : v.replace(/[$,\s]/g, '')) : v;
+      } else if (key && (g === 'loyalty' || g === 'availability')) body[g][key] = v;
+      else if (k === 'includedDeliverables' || k === 'guidelines' || k === 'featuredArtists') {
+        body[k] = v.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      } else if (k === 'revisionRate') {
+        body.revisionRate = v.trim() === '' ? null : v.replace(/[$,\s]/g, '');
+      } else body[k] = v;
     }
+    body.addOnsList = [...addonsBox.children].map(r => ({
+      id: r.dataset.addonId || '',
+      name: $('[data-k="name"]', r).value,
+      unit: $('[data-k="unit"]', r).value,
+      rate: $('[data-k="rate"]', r).value.trim() === '' ? null : $('[data-k="rate"]', r).value.replace(/[$,\s]/g, ''),
+      summary: $('[data-k="summary"]', r).value,
+      hidden: !$('[data-k="visible"]', r).checked
+    })).filter(a => a.name.trim());
     await call('/settings', { method: 'PUT', body });
     toast('Settings saved'); renderSettings();
   });
+
+  // Studio & portrait photo uploader
+  const mediaCard = (slot, title, desc, currentUrl) => {
+    const img = el('img', { class: 'media-thumb', src: currentUrl, alt: title });
+    const fileInput = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true });
+    const upBtn = el('button', { class: 'mini-btn', type: 'button', onclick: () => fileInput.click() }, 'Replace photo');
+    const rstBtn = el('button', { class: 'mini-btn', type: 'button' }, 'Reset default');
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      upBtn.disabled = true; upBtn.textContent = 'Uploading…';
+      try {
+        const res = await fetch(`/api/admin/media/${slot}`, { method: 'POST', headers: { 'Content-Type': file.type || 'image/jpeg' }, body: file });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Upload failed');
+        img.src = data.url;
+        toast(`${title} updated`);
+      } catch (err) { toast(err.message); }
+      finally { upBtn.disabled = false; upBtn.textContent = 'Replace photo'; fileInput.value = ''; }
+    });
+    rstBtn.addEventListener('click', async () => {
+      const r = await call(`/media/${slot}`, { method: 'DELETE' });
+      img.src = r.url;
+      toast(`${title} reset to default`);
+    });
+    return el('div', { class: 'media-card' },
+      img,
+      el('div', { class: 'media-info' },
+        el('div', { class: 'strong' }, title),
+        el('div', { class: 'muted', style: 'font-size:12.5px;margin-top:2px' }, desc),
+        el('div', { class: 'media-acts' }, fileInput, upBtn, rstBtn)));
+  };
+  const mediaPanel = panel('Studio & portrait photos', el('div', { class: 'panel-b settings-grid' },
+    mediaCard('hero', 'Studio hero photo', 'Shown on the homepage and page banners (JPG, PNG, or WebP).', s.heroImage),
+    mediaCard('portrait', 'Engineer portrait', 'Shown on /book and /course instructor header.', s.portraitImage)));
 
   const syncBtn = el('button', { class: 'btn btn-sm', type: 'button' }, 'Sync credits now');
   syncBtn.addEventListener('click', async () => {
@@ -642,7 +771,7 @@ async function renderSettings() {
       el('div', { class: 'muted', style: 'font-size:13px;margin-top:4px' }, creditStatus?.syncedAt ? `Last updated ${fmtDate(creditStatus.syncedAt)}` : 'Using local snapshot unless MUSO_API_KEY is set.')),
     syncBtn));
 
-  view.replaceChildren(el('div', { class: 'a-head' }, el('div', {}, el('h1', {}, 'Settings'), el('div', { class: 'sub' }, 'Rates and program rules. Changes go live on the site immediately.'))), form, syncPanel);
+  view.replaceChildren(el('div', { class: 'a-head' }, el('div', {}, el('h1', {}, 'Settings'), el('div', { class: 'sub' }, 'Availability, rates, deliverables, links, photos and program rules. Changes go live immediately.'))), form, mediaPanel, syncPanel);
 }
 
 // ---------- start ----------

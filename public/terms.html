@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=27">
-  <link rel="stylesheet" href="/css/site.css?v=27">
+  <link rel="stylesheet" href="/css/fonts.css?v=28">
+  <link rel="stylesheet" href="/css/site.css?v=28">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -38,14 +38,14 @@
 
   <div class="wrap">
     <article class="prose">
-      <p><strong>Last updated:</strong> November 4, 2026. "I", "me" and "Engineer" mean Iain Findlay, based in Los Angeles. "You" and "Client" mean the person or company named on the booking.</p>
+      <p><strong>Last updated:</strong> November 4, 2026. "I", "me" and "Engineer" mean Iain Findlay, based in <span data-term="city">Los Angeles</span>. "You" and "Client" mean the person or company named on the booking.</p>
       <p>These terms cover projects booked and paid through this site. Projects booked through SoundBetter follow SoundBetter's terms.</p>
 
       <h2 id="payment">1. Booking and payment</h2>
       <h3>1.1 Payment options</h3>
       <p>Every project is priced by a written proposal I send you through your private project page. The proposal sets the price, delivery time, revisions and deposit for that project. When you accept it, you pay one of two ways:</p>
       <ul>
-        <li><strong>50% deposit.</strong> Half of the quoted total is paid up front to reserve studio time. The remaining balance is due once you approve the final mix, and before the uncompressed master and stems are released.</li>
+        <li><strong><span data-term="depositPercent">50</span>% deposit.</strong> Half of the quoted total is paid up front to reserve studio time. The remaining balance is due once you approve the final mix, and before the uncompressed master and stems are released.</li>
         <li><strong>Pay in full.</strong> The full quoted total is paid up front. Deliverables release as soon as you approve the final version.</li>
       </ul>
       <p>All payments are processed by Stripe. I never see or store your card details. Prices are quoted in US dollars.</p>
@@ -63,22 +63,22 @@
 
       <h2 id="delivery">2. Deliverables and revisions</h2>
       <p>Every mixing or mastering project includes, at no extra cost:</p>
-      <ul>
+      <ul data-term="deliverables">
         <li>Full Mix / Master</li>
         <li>Instrumental Pass</li>
         <li>Acapella Pass</li>
         <li>TV Track</li>
         <li>Multitrack Mix Stems</li>
       </ul>
-      <p>Each song includes two rounds of revisions. Please send notes for each round together in one message. Further rounds, new vocal takes, arrangement changes or replacement stems sent after mixing has started are billed at [$RATE / hour] or a flat fee we agree in writing first.</p>
+      <p>Each song includes two rounds of revisions. Please send notes for each round together in one message. Further rounds, new vocal takes, arrangement changes or replacement stems sent after mixing has started are billed at <span data-term="revisionRate">an agreed hourly rate</span> or a flat fee we agree in writing first.</p>
       <h3>2.1 Live drum recording</h3>
-      <p>Live Drum Recording is an optional add on billed per session at [$RATE / session]. A session covers setup, tracking and a comp of the takes. Scheduling is confirmed by email after booking.</p>
+      <p>Live Drum Recording is an optional add on billed per session at <span data-term="liveDrumsRate">a custom session rate</span>. A session covers setup, tracking and a comp of the takes. Scheduling is confirmed by email after booking.</p>
       <h3>2.2 Timing</h3>
       <p>Turnaround starts once usable stems are received and the deposit or full payment has cleared. I'll confirm a delivery date by email. Delays caused by missing or unusable files pause the schedule.</p>
 
       <h2 id="stems">3. Stem delivery requirements</h2>
       <p>Upload your files to the private Dropbox folder linked in your confirmation. Please export:</p>
-      <ul>
+      <ul data-term="guidelines">
         <li>24-bit WAV at the session's native sample rate (44.1 kHz or higher). No MP3 or other lossy files.</li>
         <li>Every stem consolidated from bar 1 beat 1, so all files line up when imported.</li>
         <li>With master bus limiters, clippers and bus compression switched off.</li>
@@ -135,7 +135,6 @@
     </nav>
   </div>
 </footer>
-<script type="module">import { initNav } from '/js/nav.js?v=27'; import { api } from '/js/lib.js?v=27'; initNav();
-try { const c = await api('/api/config'); document.querySelectorAll('[data-loy]').forEach(n => { const v = c.loyalty?.[n.dataset.loy]; if (v != null) n.textContent = v; }); } catch {}</script>
+<script type="module" src="/js/terms-page.js?v=28"></script>
 </body>
 </html>

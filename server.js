@@ -75,6 +75,35 @@ app.use('/api/projects', require('./lib/project-routes'));
 // Public reviews for the booking page.
 app.get('/api/reviews', (req, res) => res.json(require('./lib/reviews').publicList()));
 
+// Public course enrollment / waitlist signup.
+const courseSignups = require('./lib/course-signups');
+const courseMail = require('./lib/mail');
+const courseHits = new Map();
+app.post('/api/course/signup', (req, res) => {
+  const ip = req.ip || 'local';
+  const now = Date.now();
+  if (courseHits.size > 500) { for (const [k, t] of courseHits) if (now - t > 60000) courseHits.delete(k); }
+  const prev = courseHits.get(ip) || 0;
+  if (now - prev < 4000) return res.status(429).json({ error: 'Please wait a moment before submitting again.' });
+  courseHits.set(ip, now);
+  try {
+    const item = courseSignups.add(req.body || {});
+    if (process.env.ADMIN_EMAIL) {
+      const origin = process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`;
+      courseMail.send({
+        to: process.env.ADMIN_EMAIL,
+        subject: `Course signup: ${item.name}`,
+        title: 'New recording course inquiry',
+        html: `<p><strong>${courseMail.esc(item.name)}</strong> (${courseMail.esc(item.email)})</p>${item.sessionStart ? `<p>Preferred date: ${courseMail.esc(item.sessionStart)}</p>` : ''}${item.experience ? `<p>Experience: ${courseMail.esc(item.experience)}</p>` : ''}${item.note ? `<p>${courseMail.esc(item.note).replace(/\n/g, '<br>')}</p>` : ''}`,
+        cta: { label: 'Open Course tab', url: `${origin}/admin#course` }
+      }).catch(() => {});
+    }
+    res.json({ ok: true, id: item.id });
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message || 'Could not save signup.' });
+  }
+});
+
 // Client side: private punch card by secret link. No lookup by email or name.
 app.get('/api/card/:token', (req, res) => {
   const card = clients.byCardToken(String(req.params.token));
@@ -214,6 +243,9 @@ app.post('/api/twitch/simulate', (req, res, next) => (isProd && !process.env.ALL
   twitch.simulate(req.body || {});
   res.json(await twitch.status(booking.publicConfig().twitchChannel));
 });
+
+// Uploaded studio & portrait media (managed via /admin → Settings).
+app.use('/media', express.static(path.join(__dirname, 'data', 'media'), { maxAge: '30d' }));
 
 // ---------- pages ----------
 // Pages, scripts and styles are checked with the server on every load so a deploy shows up at once.

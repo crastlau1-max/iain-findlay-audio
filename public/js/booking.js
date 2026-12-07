@@ -1,5 +1,5 @@
 // Direct booking engine.
-import { $, $$, el, api, icons, money } from './lib.js?v=27';
+import { $, $$, el, api, icons, money } from './lib.js?v=28';
 
 export function mountBooking(cfg) {
   const form = $('#booking-form');

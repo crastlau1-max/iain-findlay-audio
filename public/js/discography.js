@@ -1,6 +1,6 @@
 // Discography console: role tabs, live search, sort, click to audition.
-import { $, $$, el, api, icons, artwork, badges, formatDate } from './lib.js?v=27';
-import * as player from './player.js?v=27';
+import { $, $$, el, api, icons, artwork, badges, formatDate } from './lib.js?v=28';
+import * as player from './player.js?v=28';
 
 const TABS = [
   ['all', 'All'],

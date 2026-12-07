@@ -2,12 +2,12 @@
 const moved = { '#book': '/book', '#loyalty': '/book#loyalty', '#course': '/course', '#live': '/live' };
 if (moved[location.hash]) location.replace(moved[location.hash].replace(/(#.*)?$/, m => location.search + m));
 
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=27';
-import * as player from './player.js?v=27';
-import { initNav } from './nav.js?v=27';
-import { mountLoyaltyCard } from './loyalty-card.js?v=27';
-import { mountConsole } from './discography.js?v=27';
-import { registerCleanup } from './router.js?v=27';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=28';
+import * as player from './player.js?v=28';
+import { initNav } from './nav.js?v=28';
+import { mountLoyaltyCard } from './loyalty-card.js?v=28';
+import { mountConsole } from './discography.js?v=28';
+import { registerCleanup } from './router.js?v=28';
 
 initNav();
 const EQ_HTML = '<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>';
@@ -231,7 +231,8 @@ export async function mount() {
       el('span', { class: 'arr', 'aria-hidden': 'true' }, '→'))));
   }
   if (cfg.addOns?.length && $('#hub-addons-note')) {
-    $('#hub-addons-note').textContent = `Optional add-ons: ${cfg.addOns.map(a => a.name).join(' · ')}`;
+    const avail = cfg.availability?.label ? `${cfg.availability.label}${cfg.availability.note ? ` · ${cfg.availability.note}` : ''} · ` : '';
+    $('#hub-addons-note').textContent = `${avail}Optional add-ons: ${cfg.addOns.map(a => a.name).join(' · ')}`;
   }
   const L = cfg.loyalty || {};
   $$('[data-loy]').forEach(n => { const v = L[n.dataset.loy]; if (v != null) n.textContent = v; });

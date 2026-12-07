@@ -1,6 +1,6 @@
 // Navbar: live status pill (fixed slot, never shifts) and mobile menu.
-import { $, api } from './lib.js?v=27';
-import { initRouter } from './router.js?v=27';
+import { $, api } from './lib.js?v=28';
+import { initRouter } from './router.js?v=28';
 
 const subscribers = new Set();
 let last = null;
@@ -118,12 +118,20 @@ function bindReveals() {
 }
 
 let navBound = false;
+function syncSiteLinks() {
+  api('/api/config').then(c => {
+    if (c.soundbetterUrl) document.querySelectorAll('[data-soundbetter], footer a[href*="soundbetter.com"]').forEach(a => { a.href = c.soundbetterUrl; });
+    if (c.musoProfileUrl) document.querySelectorAll('footer a[href*="muso.ai"]').forEach(a => { a.href = c.musoProfileUrl; });
+    if (c.twitchChannel) document.querySelectorAll('footer a[href*="twitch.tv"]').forEach(a => { a.href = `https://www.twitch.tv/${c.twitchChannel}`; });
+  }).catch(() => {});
+}
 export function initNav() {
   if (navBound) return;
   navBound = true;
   initRouter();
   ensureAccountSlot();
   me().then(accountLinks);
+  syncSiteLinks();
   attachCounters();
   bindTablists();
   bindReveals();

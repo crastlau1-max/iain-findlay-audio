@@ -1,8 +1,8 @@
 // Booking profile (unified single-view layout matching /course): services, add-ons, how it works, reviews, FAQ & quote builder.
-import { $, $$, el, api, icons, money } from './lib.js?v=27';
-import { initNav } from './nav.js?v=27';
-import { mountLoyaltyCard } from './loyalty-card.js?v=27';
-import { registerCleanup } from './router.js?v=27';
+import { $, $$, el, api, icons, money } from './lib.js?v=28';
+import { initNav } from './nav.js?v=28';
+import { mountLoyaltyCard } from './loyalty-card.js?v=28';
+import { registerCleanup } from './router.js?v=28';
 
 initNav();
 
@@ -18,6 +18,8 @@ export async function mount() {
   if (!$('#pf-services')) return;
 
   $$('[data-soundbetter]').forEach(a => { a.href = cfg.soundbetterUrl; });
+  if (cfg.heroImage) { const cov = $('.pf-cover img'); if (cov && !cov.src.endsWith(cfg.heroImage)) cov.src = cfg.heroImage; }
+  if (cfg.portraitImage) { const av = $('.pf-avatar img'); if (av && !av.src.endsWith(cfg.portraitImage)) av.src = cfg.portraitImage; }
   const L = cfg.loyalty || {};
   $$('[data-loy]').forEach(n => { const v = L[n.dataset.loy]; if (v != null) n.textContent = v; });
 
@@ -25,11 +27,13 @@ export async function mount() {
   const fromPrice = s => Number.isInteger(s.rateCents) ? `From ${money(s.rateCents)} / ${s.unit}` : 'Custom quote';
 
   // ---------- header meta ----------
+  const avail = cfg.availability || {};
   $('#pf-meta').replaceChildren(...[
+    avail.label ? el('span', { class: `avail-tag is-${avail.status || 'open'}` }, el('span', { class: 'avail-dot', 'aria-hidden': 'true' }), avail.label) : null,
     rv.count ? el('span', { class: 'pf-rating' }, el('span', { class: 'stars', 'aria-hidden': 'true' }, stars(rv.average)), ` ${rv.average.toFixed(1)} (${rv.count})`) : null,
     el('span', {}, `${stats.totalCount} credits`),
     stats.certifiedUnits ? el('span', {}, `${Math.round(stats.certifiedUnits / 1e6)}M RIAA certified units`) : null,
-    el('span', {}, 'Replies within 24h')
+    avail.note ? el('span', {}, avail.note) : el('span', {}, 'Replies within 24h')
   ].filter(Boolean));
   $('#rev-count').textContent = rv.count ? `(${rv.count})` : '';
 

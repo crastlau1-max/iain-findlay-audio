@@ -13,8 +13,8 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=27">
-  <link rel="stylesheet" href="/css/site.css?v=27">
+  <link rel="stylesheet" href="/css/fonts.css?v=28">
+  <link rel="stylesheet" href="/css/site.css?v=28">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -50,6 +50,7 @@
       <div>
         <h2 class="pf-h">Upcoming dates</h2>
         <div id="c-dates"></div>
+        <div id="c-signup-wrap" class="c-signup-wrap" hidden></div>
       </div>
 
       <div>
@@ -78,7 +79,7 @@
           <div><div class="c-price-lbl">Price</div><div class="label">Per student</div></div>
           <span class="c-price-val" id="c-price">$1,500</span>
         </div>
-        <a class="btn btn-primary" href="/book/request?course=1">Enroll</a>
+        <button id="c-enroll-btn" class="btn btn-primary" type="button">Enroll / Join waitlist</button>
       </div>
     </aside>
   </section>
@@ -100,6 +101,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/course-page.js?v=27"></script>
+<script type="module" src="/js/course-page.js?v=28"></script>
 </body>
 </html>
