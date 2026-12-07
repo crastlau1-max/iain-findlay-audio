@@ -2,9 +2,9 @@
 const moved = { '#book': '/book', '#loyalty': '/book#loyalty', '#course': '/course', '#live': '/live', '#work': '/credits' };
 if (moved[location.hash]) location.replace(moved[location.hash].replace(/(#.*)?$/, m => location.search + m));
 
-import { $, el, api, icons, artwork, badges, money } from './lib.js?v=11';
-import * as player from './player.js?v=11';
-import { initNav } from './nav.js?v=11';
+import { $, el, api, icons, artwork, badges, money } from './lib.js?v=12';
+import * as player from './player.js?v=12';
+import { initNav } from './nav.js?v=12';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 initNav();
