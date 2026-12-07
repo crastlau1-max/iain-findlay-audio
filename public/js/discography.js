@@ -1,6 +1,6 @@
 // Discography console: role tabs, live search, sort, click to audition.
-import { $, $$, el, api, icons, artwork, badges, formatDate } from './lib.js?v=6';
-import * as player from './player.js?v=6';
+import { $, $$, el, api, icons, artwork, badges, formatDate } from './lib.js?v=7';
+import * as player from './player.js?v=7';
 
 const TABS = [
   ['all', 'All'],
@@ -104,16 +104,20 @@ export function mountConsole(root, { bounded = true, pageSize = null, perPage = 
   list.addEventListener('keydown', e => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('row')) { e.preventDefault(); player.play(e.target._credit, visibleQueue()); }
   });
+  const EQ_HTML = '<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>';
   player.onChange(({ id, playing }) => {
     $$('.row', list).forEach(r => {
       const on = r.dataset.id === id && playing;
       r.classList.toggle('is-playing', on);
       const b = r.querySelector('.play-btn');
-      if (b) b.innerHTML = on ? icons.pause : icons.play;
+      if (b) b.innerHTML = on ? EQ_HTML : icons.play;
     });
   });
 
   async function load() {
+    if (!state.rows.length) {
+      list.replaceChildren(...Array.from({ length: 8 }, () => el('div', { class: 'skel sm', style: 'margin:8px 12px' })));
+    }
     const req = ++state.req;
     const params = new URLSearchParams({ category: state.category, q: state.q, sort: state.sort });
     if (pageSize) params.set('limit', pageSize);

@@ -1,7 +1,7 @@
 // Client project page: thread, proposal, payment, delivery approval, revisions and review.
 // Opens by project id for a signed in client, or by the private token link from older emails.
-import { $, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=6';
-import { initNav, me } from './nav.js?v=6';
+import { $, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=7';
+import { initNav, me } from './nav.js?v=7';
 
 initNav();
 
@@ -75,7 +75,7 @@ function deliveryCard() {
   ask.addEventListener('click', async () => {
     try { await act('revision', { notes: notes.value }); toast('Revision requested.'); } catch (e) { toast(e.message); }
   });
-  return el('section', { class: 'pj-panel' }, el('div', { class: 'ph' }, 'Review the delivery'),
+  return el('section', { class: 'pj-panel pj-action' }, el('div', { class: 'ph' }, 'Review the delivery', el('span', { class: 'badge-status' }, 'Action needed')),
     el('div', { class: 'pb' }, el('div', { class: 'pay-actions', style: 'margin-top:0' }, approve),
       left ? el('div', { class: 'rev-box' }, notes, ask) : el('p', { class: 'label', style: 'margin:12px 0 0' }, 'No revision rounds left. Message Iain to add more.')));
 }
@@ -136,7 +136,9 @@ function proposalCard(p, mode) {
     body.append(acts);
   }
   if (mode === 'accepted') body.append(el('div', { class: 'prop-terms', style: 'margin-top:12px' }, `Paid ${money(data.paidCents)} of ${money(p.totalCents)}`));
-  return el('section', { class: 'pj-panel' }, el('div', { class: 'ph' }, mode === 'open' ? 'Proposal' : 'Your booking'), body);
+  const needsAction = mode === 'open' || (mode === 'accepted' && data.balanceCents > 0 && (data.status === 'awaiting_payment' || (data.status === 'delivered' && data.approvedAt)));
+  return el('section', { class: `pj-panel${needsAction ? ' pj-action' : ''}` },
+    el('div', { class: 'ph' }, mode === 'open' ? 'Proposal' : 'Your booking', needsAction ? el('span', { class: 'badge-status' }, 'Action needed') : null), body);
 }
 
 const AUDIO_EXT = /\.(wav|mp3|m4a|aac|flac|ogg|aif|aiff)$/i;

@@ -1,7 +1,7 @@
 // Booking profile: tabs for overview, services, samples, reviews and FAQ, with a quote card.
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=6';
-import * as player from './player.js?v=6';
-import { initNav } from './nav.js?v=6';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=7';
+import * as player from './player.js?v=7';
+import { initNav } from './nav.js?v=7';
 
 initNav();
 
@@ -69,7 +69,13 @@ const svcCard = s => el('article', { class: 'pf-svc' },
 const addonRow = a => el('li', { class: 'pf-addon' },
   el('div', { class: 'name' }, a.name),
   el('span', { class: 'pf-price' }, Number.isInteger(a.rateCents) ? `+${money(a.rateCents)} / ${a.unit}` : 'Quoted per project'));
-$('#pf-services').replaceChildren(...cfg.services.map(svcCard),
+const howItWorks = el('ol', { class: 'how-steps', 'aria-label': 'How booking works' }, [
+  ['01', 'Send details', 'Share rough mixes, stems and references.'],
+  ['02', 'Custom proposal', 'Clear pricing, turnaround and deliverables.'],
+  ['03', 'Mix & revisions', 'Stream mixes inline and request revisions.'],
+  ['04', 'Final release', 'Approve and unlock uncompressed masters.']
+].map(([n, t, d]) => el('li', {}, el('span', { class: 'n' }, n), el('span', { class: 't' }, t), el('span', { class: 'd' }, d))));
+$('#pf-services').replaceChildren(howItWorks, ...cfg.services.map(svcCard),
   cfg.addOns.length ? el('div', { class: 'pf-addons' }, el('h3', { class: 'pf-h', style: 'margin-top:12px' }, 'Add-ons'),
     el('ul', {}, cfg.addOns.map(addonRow))) : null);
 
@@ -83,8 +89,9 @@ function sampleRow(c) {
   return li;
 }
 $('#pf-samples').replaceChildren(...sampleCredits.map(sampleRow));
+const EQ_HTML = '<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>';
 player.onChange(({ id, playing }) => {
-  $$('.pf-sample').forEach(r => { const on = playing && r.dataset.id === id; r.classList.toggle('is-playing', on); r.querySelector('.play-btn').innerHTML = on ? icons.pause : icons.play; });
+  $$('.pf-sample').forEach(r => { const on = playing && r.dataset.id === id; r.classList.toggle('is-playing', on); r.querySelector('.play-btn').innerHTML = on ? EQ_HTML : icons.play; });
   $$('.pf-cover-tile').forEach(t => t.classList.toggle('is-playing', playing && t.dataset.id === id));
 });
 

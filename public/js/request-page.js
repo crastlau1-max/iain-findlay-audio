@@ -1,6 +1,6 @@
 // Quote request in four steps: service, project, account, review.
-import { $, $$, el, api, icons, dropZone, uploadFile, bytes } from './lib.js?v=6';
-import { initNav, me } from './nav.js?v=6';
+import { $, $$, el, api, icons, dropZone, uploadFile, bytes } from './lib.js?v=7';
+import { initNav, me } from './nav.js?v=7';
 
 initNav();
 const form = $('#rq-form');

@@ -1,5 +1,5 @@
 // Navbar: live status pill (fixed slot, never shifts) and mobile menu.
-import { $, api } from './lib.js?v=6';
+import { $, api } from './lib.js?v=7';
 
 const subscribers = new Set();
 let last = null;
@@ -35,15 +35,24 @@ export function me() {
   return mePromise;
 }
 
+function ensureAccountSlot() {
+  const right = $('.nav-right');
+  if (!right || $('#acct-slot')) return null;
+  const slot = document.createElement('span');
+  slot.id = 'acct-slot'; slot.className = 'acct-slot';
+  right.insertBefore(slot, $('.nav-book', right) || right.firstChild);
+  return slot;
+}
+
 function accountLinks(user) {
   const label = user ? 'Account' : 'Sign in';
   const href = user ? '/account' : `/signin?next=${encodeURIComponent(location.pathname + location.search)}`;
-  const right = $('.nav-right');
-  if (right && !$('#nav-acct')) {
+  const slot = $('#acct-slot') || ensureAccountSlot();
+  if (slot && !$('#nav-acct')) {
     const a = document.createElement('a');
     a.id = 'nav-acct'; a.className = 'nav-acct'; a.href = href; a.textContent = label;
     if (location.pathname === '/account' || location.pathname === '/signin') a.setAttribute('aria-current', 'page');
-    right.insertBefore(a, $('.nav-book', right) || right.firstChild);
+    slot.append(a);
   }
   const menu = $('#mobile-menu');
   if (menu && !$('#menu-acct')) {
@@ -85,6 +94,7 @@ function bindTablists() {
 }
 
 export function initNav() {
+  ensureAccountSlot();
   me().then(accountLinks);
   attachCounters();
   bindTablists();

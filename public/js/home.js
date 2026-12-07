@@ -2,9 +2,9 @@
 const moved = { '#book': '/book', '#loyalty': '/book#loyalty', '#course': '/course', '#live': '/live', '#work': '/credits' };
 if (moved[location.hash]) location.replace(moved[location.hash].replace(/(#.*)?$/, m => location.search + m));
 
-import { $, el, api, icons, artwork, badges, money } from './lib.js?v=6';
-import * as player from './player.js?v=6';
-import { initNav } from './nav.js?v=6';
+import { $, el, api, icons, artwork, badges, money } from './lib.js?v=7';
+import * as player from './player.js?v=7';
+import { initNav } from './nav.js?v=7';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 initNav();
@@ -94,11 +94,12 @@ function rotate() {
 }
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(rotate, 4200);
 
+const EQ_HTML = '<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>';
 player.onChange(({ id, playing }) => {
   tiles.forEach(p => {
     const on = playing && p.dataset.id === id;
     p.classList.toggle('is-playing', on);
-    p.querySelectorAll('.play-hint').forEach(h => h.innerHTML = on ? icons.pause : icons.play);
+    p.querySelectorAll('.play-hint').forEach(h => h.innerHTML = on ? EQ_HTML : icons.play);
   });
 });
 $('#hear-btn').addEventListener('click', () => player.play(tiles[0]._credit, pool));

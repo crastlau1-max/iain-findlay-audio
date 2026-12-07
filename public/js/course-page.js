@@ -1,7 +1,7 @@
 // Recording course page. Everything comes from config/studio.json → course;
 // anything not filled in yet shows as "To be announced".
-import { $, $$, el, api, money } from './lib.js?v=6';
-import { initNav } from './nav.js?v=6';
+import { $, $$, el, api, money } from './lib.js?v=7';
+import { initNav } from './nav.js?v=7';
 
 initNav();
 
@@ -49,11 +49,14 @@ $('#c-dates').replaceChildren(sessions.length
       el('div', {}, el('div', { class: 'c-when' }, s.end && s.end !== s.start ? `${fmtDay(s.start)} – ${fmtDay(s.end)}` : fmtDay(s.start)), s.note ? el('div', { class: 'label' }, s.note) : null),
       el('span', { class: `status${s.full ? '' : ' s-proposal'}` }, s.full ? 'Full' : s.seatsLeft != null ? `${s.seatsLeft} spots left` : 'Open'),
       s.full ? null : el('a', { class: 'btn btn-sm', href: '/book/request?course=1' }, 'Enroll'))))
-  : el('div', { class: 'rv-empty' }, el('p', {}, 'No dates announced yet.'), el('a', { class: 'btn btn-sm', href: '/book/request?course=1' }, 'Ask about the next class')));
+  : el('div', { class: 'rv-empty' }, el('p', {}, 'Upcoming Burbank dates are being scheduled. Leave your email to get first access when seats open.'), el('a', { class: 'btn btn-primary btn-sm', href: '/book/request?course=1' }, 'Get notified when dates open')));
 
 // ---------- instructor ----------
+const portrait = el('img', { src: '/assets/iain-findlay-portrait.jpg', alt: 'Iain Findlay' });
+portrait.addEventListener('error', () => { portrait.remove(); avatar.textContent = 'IF'; });
+const avatar = el('div', { class: 'pf-avatar c-avatar' }, portrait);
 $('#c-instructor').replaceChildren(el('div', { class: 'c-instructor' },
-  el('div', { class: 'pf-avatar c-avatar', 'aria-hidden': 'true' }, 'IF'),
+  avatar,
   el('div', {},
     el('h3', { class: 'pf-name', style: 'font-size:28px' }, 'Iain Findlay'),
     el('div', { class: 'pf-sub' }, 'Recording, mixing and mastering engineer · Los Angeles'),
