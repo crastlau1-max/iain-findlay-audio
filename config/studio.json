@@ -12,6 +12,8 @@
       "id": "mixing",
       "name": "Mixing",
       "unit": "song",
+      "turnaround": "3–5 days",
+      "summary": "Full multitrack mix with analog/hybrid processing, automation, and stereo print.",
       "rateLabel": "[$RATE / song]",
       "rateCents": null
     },
@@ -19,6 +21,8 @@
       "id": "mastering",
       "name": "Mastering",
       "unit": "song",
+      "turnaround": "1–2 days",
+      "summary": "Release-ready loudness, tonal balance, and streaming-ready masters.",
       "rateLabel": "[$RATE / song]",
       "rateCents": null
     },
@@ -26,6 +30,8 @@
       "id": "production",
       "name": "Production",
       "unit": "song",
+      "turnaround": "5–10 days",
+      "summary": "Full arrangement, instrumentation, and record production from demo to final.",
       "rateLabel": "[$RATE / song]",
       "rateCents": null
     }
@@ -39,9 +45,18 @@
   ],
   "addOns": [
     {
+      "id": "vocal_tuning",
+      "name": "Vocal Tuning",
+      "unit": "song",
+      "summary": "Natural pitch correction and tight timing alignment on lead and background vocals.",
+      "rateLabel": "[$RATE / song]",
+      "rateCents": null
+    },
+    {
       "id": "live_drums",
       "name": "Live Drum Recording",
       "unit": "session",
+      "summary": "Studio-tracked acoustic drums tailored to your song, delivered as consolidated stems.",
       "rateLabel": "[$RATE / session]",
       "rateCents": null
     }

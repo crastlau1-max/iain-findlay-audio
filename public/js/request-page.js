@@ -1,6 +1,6 @@
 // Quote request in four steps: service, project, account, review.
-import { $, $$, el, api, icons, dropZone, uploadFile, bytes } from './lib.js?v=9';
-import { initNav, me } from './nav.js?v=9';
+import { $, $$, el, api, icons, dropZone, uploadFile, bytes } from './lib.js?v=10';
+import { initNav, me } from './nav.js?v=10';
 
 initNav();
 const form = $('#rq-form');
@@ -13,16 +13,30 @@ let step = 0, mode = 'signup', user = await me();
 
 const cfg = await api('/api/config');
 
-// ---------- step 1: services ----------
-const wanted = q.get('service');
+// ---------- step 1: services & add-ons ----------
+const wantedServices = new Set((q.get('services') || q.get('service') || '').split(',').map(s => s.trim()).filter(Boolean));
+const wantedAddOns = new Set((q.get('addOns') || '').split(',').map(s => s.trim()).filter(Boolean));
+if (q.get('service') === 'live_drums') wantedAddOns.add('live_drums');
+if (q.get('service') === 'vocal_tuning') wantedAddOns.add('vocal_tuning');
+
 cfg.services.forEach((s, i) => $('#svc-grid').append(el('label', { class: 'choice' },
-  el('input', { type: 'checkbox', name: 'services', value: s.id, checked: wanted ? s.id === wanted : i === 0 }),
-  el('span', { class: 'box', html: icons.check }), el('div', { class: 'name' }, s.name))));
-const drums = cfg.addOns.find(a => a.id === 'live_drums');
-if (drums) $('#addon-wrap').append(el('div', { class: 'h3', style: 'font-size:14px;margin-bottom:10px' }, 'Add-on'), el('label', { class: 'choice' },
-  el('input', { type: 'checkbox', name: 'liveDrums', checked: wanted === 'live_drums' }), el('span', { class: 'box', html: icons.check }),
-  el('div', { class: 'name' }, drums.name)));
-const songs = el('input', { id: 'songs-input', type: 'number', name: 'songs', value: 1, min: 1, max: 50, inputmode: 'numeric' });
+  el('input', { type: 'checkbox', name: 'services', value: s.id, checked: wantedServices.size ? wantedServices.has(s.id) : i === 0 }),
+  el('span', { class: 'box', html: icons.check }),
+  el('div', { class: 'name' }, s.name),
+  s.turnaround ? el('div', { class: 'desc' }, s.turnaround) : null)));
+
+if (cfg.addOns.length) {
+  $('#addon-wrap').append(
+    el('div', { class: 'h3', style: 'font-size:14px;margin-bottom:10px' }, 'Optional add-ons'),
+    el('div', { class: 'choice-grid addon-grid' }, cfg.addOns.map(a => el('label', { class: 'choice' },
+      el('input', { type: 'checkbox', name: 'addOns', value: a.id, checked: wantedAddOns.has(a.id) }),
+      el('span', { class: 'box', html: icons.check }),
+      el('div', { class: 'name' }, a.name),
+      a.summary ? el('div', { class: 'desc' }, a.summary) : null))));
+}
+
+const initSongs = Math.min(50, Math.max(1, parseInt(q.get('songs'), 10) || 1));
+const songs = el('input', { id: 'songs-input', type: 'number', name: 'songs', value: initSongs, min: 1, max: 50, inputmode: 'numeric' });
 const setSongs = v => { songs.value = Math.min(50, Math.max(1, parseInt(v, 10) || 1)); };
 $('#songs-slot').append(el('div', { class: 'stepper' },
   el('button', { type: 'button', 'aria-label': 'Fewer songs', onclick: () => setSongs(+songs.value - 1) }, '−'), songs,
@@ -52,8 +66,9 @@ paintAccount();
 // ---------- data ----------
 function collect() {
   const fd = new FormData(form);
+  const addOns = fd.getAll('addOns');
   return {
-    services: fd.getAll('services'), liveDrums: fd.get('liveDrums') === 'on', songs: songs.value,
+    services: fd.getAll('services'), addOns, liveDrums: addOns.includes('live_drums'), songs: songs.value,
     title: $('#r-title').value, description: $('#r-desc').value, references: $('#r-refs').value,
     deadline: $('#r-deadline').value, budget: $('#r-budget').value
   };
@@ -81,7 +96,7 @@ function review() {
   const name = id => [...cfg.services, ...cfg.addOns].find(s => s.id === id)?.name || id;
   const rows = [
     ['Services', d.services.map(name).join(', ')],
-    ['Add-on', d.liveDrums ? drums?.name : null],
+    ['Add-ons', d.addOns.length ? d.addOns.map(name).join(', ') : null],
     ['Songs', d.songs], ['Title', d.title || 'Untitled project'], ['Details', d.description],
     ['Files', drop.files().map(f => `${f.name} (${bytes(f.size)})`).join('\n')],
     ['Reference links', d.references], ['Deadline', d.deadline], ['Budget', d.budget], ['Account', user?.email]

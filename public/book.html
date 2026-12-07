@@ -13,8 +13,8 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=9">
-  <link rel="stylesheet" href="/css/site.css?v=9">
+  <link rel="stylesheet" href="/css/fonts.css?v=10">
+  <link rel="stylesheet" href="/css/site.css?v=10">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -70,11 +70,26 @@
     </div>
 
     <aside class="pf-side">
-      <div class="quote-card">
-        <h2 class="h3">Request a quote</h2>
-        <ul class="sum-lines" id="quote-lines"></ul>
-        <a class="btn btn-primary" href="/book/request">Request a quote</a>
-        <p class="quote-fine">No charge until you accept a proposal.</p>
+      <div class="quote-card" id="quote-builder">
+        <div class="qb-head">
+          <h2 class="h3">Build your quote</h2>
+          <span class="qb-reply">Replies in ~24h</span>
+        </div>
+        <div class="qb-group">
+          <div class="qb-label">Services</div>
+          <div id="qb-services" class="qb-pills"></div>
+        </div>
+        <div class="qb-row">
+          <span class="qb-label" style="margin:0">Songs</span>
+          <div id="qb-songs"></div>
+        </div>
+        <div class="qb-group">
+          <div class="qb-label">Optional add-ons</div>
+          <div id="qb-addons" class="qb-checks"></div>
+        </div>
+        <ul class="sum-lines qb-summary" id="quote-lines"></ul>
+        <a id="qb-cta" class="btn btn-primary" href="/book/request">Continue to request</a>
+        <p class="quote-fine">No charge until you accept a proposal · 2 revision rounds included</p>
       </div>
       <div class="quote-card quote-card-sm">
         <h2 class="h3">Loyalty</h2>
@@ -105,6 +120,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/book-page.js?v=9"></script>
+<script type="module" src="/js/book-page.js?v=10"></script>
 </body>
 </html>

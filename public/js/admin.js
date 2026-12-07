@@ -1,5 +1,5 @@
 // Seller side dashboard: overview, clients, sessions, rate locks, bookings, settings.
-import { $, $$, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=9';
+import { $, $$, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=10';
 
 const view = $('#view');
 let settingsCache = null;
@@ -299,10 +299,18 @@ async function renderProject(id) {
 
   // proposal builder, prefilled from the request and your rates
   const rate = sid => (p.rates.services || []).find(x => x.id === sid)?.rateCents;
-  const drumRate = (p.rates.addOns || []).find(x => x.id === 'live_drums')?.rateCents;
+  const addonCfg = aid => (p.rates.addOns || []).find(x => x.id === aid);
+  const reqAddOns = [...new Set([...(r.addOns || []), ...(r.liveDrums ? ['live_drums'] : [])])];
   const last = p.openProposal || [...p.proposals].reverse().find(x => x.status !== 'draft');
   const startLines = last ? last.lines.map(l => ({ label: l.label, qty: l.qty, price: l.unitCents / 100 }))
-    : [...r.services.map(sid => ({ label: svcName[sid], qty: r.songs, price: rate(sid) != null ? rate(sid) / 100 : '' })), ...(r.liveDrums ? [{ label: 'Live drum recording', qty: 1, price: drumRate != null ? drumRate / 100 : '' }] : [])];
+    : [
+        ...r.services.map(sid => ({ label: svcName[sid], qty: r.songs, price: rate(sid) != null ? rate(sid) / 100 : '' })),
+        ...reqAddOns.map(aid => {
+          const a = addonCfg(aid);
+          const qty = a?.unit === 'song' ? r.songs : 1;
+          return { label: a?.name || aid, qty, price: a?.rateCents != null ? a.rateCents / 100 : '' };
+        })
+      ];
   const linesBox = el('div');
   const addLine = l => {
     const row = el('div', { class: 'pl' },
@@ -395,7 +403,8 @@ async function renderProject(id) {
         el('div', { style: 'height:16px' }), builder),
       el('div', {},
         el('section', { class: 'pj-panel' }, el('div', { class: 'ph' }, 'Request'), el('div', { class: 'pb' }, el('dl', { class: 'kv2' },
-          el('dt', {}, 'Services'), el('dd', {}, r.services.map(x => svcName[x]).join(', ') + (r.liveDrums ? ', live drums' : '')),
+          el('dt', {}, 'Services'), el('dd', {}, r.services.map(x => svcName[x]).join(', ')),
+          reqAddOns.length ? [el('dt', {}, 'Add-ons'), el('dd', {}, reqAddOns.map(aid => addonCfg(aid)?.name || aid).join(', '))] : '',
           el('dt', {}, 'Songs'), el('dd', {}, String(r.songs)),
           el('dt', {}, 'Deadline'), el('dd', {}, r.deadline || 'None given'),
           el('dt', {}, 'Budget'), el('dd', {}, r.budget || 'None given'),

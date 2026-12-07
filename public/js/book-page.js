@@ -1,7 +1,7 @@
-// Booking profile: tabs for overview, services, samples, reviews and FAQ, with a quote card.
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=9';
-import * as player from './player.js?v=9';
-import { initNav } from './nav.js?v=9';
+// Booking profile: standardized services, add-ons, interactive quote builder, samples, reviews and FAQ.
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=10';
+import * as player from './player.js?v=10';
+import { initNav } from './nav.js?v=10';
 
 initNav();
 
@@ -28,13 +28,14 @@ const L = cfg.loyalty || {};
 $$('[data-loy]').forEach(n => { const v = L[n.dataset.loy]; if (v != null) n.textContent = v; });
 
 const stars = n => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
-const fromPrice = s => Number.isInteger(s.rateCents) ? `From ${money(s.rateCents)} / ${s.unit}` : 'Quoted per project';
+const fromPrice = s => Number.isInteger(s.rateCents) ? `From ${money(s.rateCents)} / ${s.unit}` : 'Custom quote';
 
 // ---------- header meta ----------
 $('#pf-meta').replaceChildren(...[
   rv.count ? el('span', { class: 'pf-rating' }, el('span', { class: 'stars', 'aria-hidden': 'true' }, stars(rv.average)), ` ${rv.average.toFixed(1)} (${rv.count})`) : null,
   el('span', {}, `${stats.totalCount} credits`),
-  stats.certifiedUnits ? el('span', {}, `${Math.round(stats.certifiedUnits / 1e6)}M RIAA certified units`) : null
+  stats.certifiedUnits ? el('span', {}, `${Math.round(stats.certifiedUnits / 1e6)}M RIAA certified units`) : null,
+  el('span', {}, 'Replies within 24h')
 ].filter(Boolean));
 $('#rev-count').textContent = rv.count ? String(rv.count) : '';
 
@@ -42,7 +43,7 @@ $('#rev-count').textContent = rv.count ? String(rv.count) : '';
 const facts = [
   ['Location', 'Los Angeles, CA'],
   ['Services', cfg.services.map(s => s.name).join(', ')],
-  ['Add-ons', cfg.addOns.map(s => s.name).join(', ')],
+  ['Add-ons', cfg.addOns.map(a => a.name).join(', ')],
   ['Credits', `${stats.totalCount} (Muso.ai)`],
   ['Artists', (cfg.featuredArtists || []).join(', ')],
   ['Included', cfg.includedDeliverables.join(', ')],
@@ -61,23 +62,163 @@ function playable(c, cls, queue) {
 const selectedCredits = hl.credits.slice(0, 8);
 $('#pf-selected').replaceChildren(...selectedCredits.map(c => playable(c, 'pf-cover-tile', selectedCredits)));
 
-// ---------- services ----------
-const svcCard = s => el('article', { class: 'pf-svc' },
-  el('div', { class: 'pf-svc-top' }, el('h3', { class: 'h3' }, s.name), el('span', { class: 'pf-price' }, fromPrice(s))),
-  el('ul', { class: 'pf-incl' }, cfg.includedDeliverables.map(d => el('li', { html: icons.check }, d))),
-  el('a', { class: 'btn btn-sm', href: `/book/request?service=${encodeURIComponent(s.id)}` }, 'Request a quote'));
-const addonRow = a => el('li', { class: 'pf-addon' },
-  el('div', { class: 'name' }, a.name),
-  el('span', { class: 'pf-price' }, Number.isInteger(a.rateCents) ? `+${money(a.rateCents)} / ${a.unit}` : 'Quoted per project'));
+// ---------- interactive quote state (synced between cards & sidebar) ----------
+const qState = {
+  services: new Set(cfg.services.length ? [cfg.services[0].id] : []),
+  addOns: new Set(),
+  songs: 1
+};
+
+function quoteHref() {
+  const params = new URLSearchParams();
+  if (qState.services.size) params.set('services', [...qState.services].join(','));
+  if (qState.songs > 1) params.set('songs', String(qState.songs));
+  if (qState.addOns.size) params.set('addOns', [...qState.addOns].join(','));
+  const qs = params.toString();
+  return qs ? `/book/request?${qs}` : '/book/request';
+}
+
+function toggleService(id) {
+  if (qState.services.has(id)) {
+    if (qState.services.size > 1) qState.services.delete(id);
+  } else {
+    qState.services.add(id);
+  }
+  syncQuoteUI();
+}
+
+function toggleAddOn(id) {
+  if (qState.addOns.has(id)) qState.addOns.delete(id);
+  else qState.addOns.add(id);
+  syncQuoteUI();
+}
+
+// ---------- services & add-ons ----------
 const howItWorks = el('ol', { class: 'how-steps', 'aria-label': 'How booking works' }, [
   ['01', 'Send details', 'Share rough mixes, stems and references.'],
   ['02', 'Custom proposal', 'Clear pricing, turnaround and deliverables.'],
   ['03', 'Mix & revisions', 'Stream mixes inline and request revisions.'],
   ['04', 'Final release', 'Approve and unlock uncompressed masters.']
 ].map(([n, t, d]) => el('li', {}, el('span', { class: 'n' }, n), el('span', { class: 't' }, t), el('span', { class: 'd' }, d))));
-$('#pf-services').replaceChildren(howItWorks, ...cfg.services.map(svcCard),
-  cfg.addOns.length ? el('div', { class: 'pf-addons' }, el('h3', { class: 'pf-h', style: 'margin-top:12px' }, 'Add-ons'),
-    el('ul', {}, cfg.addOns.map(addonRow))) : null);
+
+const svcCard = s => {
+  const toggleBtn = el('button', { class: 'btn btn-sm svc-toggle', type: 'button', dataset: { svcToggle: s.id } }, 'Add to quote');
+  toggleBtn.addEventListener('click', () => toggleService(s.id));
+  return el('article', { class: 'pf-svc', dataset: { svcCard: s.id } },
+    el('div', { class: 'pf-svc-top' },
+      el('div', { class: 'pf-svc-title' },
+        el('h3', { class: 'h3' }, s.name),
+        s.turnaround ? el('span', { class: 'pf-pill' }, s.turnaround) : null),
+      el('span', { class: 'pf-price' }, fromPrice(s))),
+    s.summary ? el('p', {}, s.summary) : null,
+    el('ul', { class: 'pf-incl' },
+      ...cfg.includedDeliverables.map(d => el('li', { html: icons.check }, d)),
+      el('li', { html: icons.check }, '2 revision rounds')),
+    el('div', { class: 'pf-svc-foot' },
+      toggleBtn,
+      el('a', { class: 'pf-svc-link', href: `/book/request?services=${encodeURIComponent(s.id)}` }, 'Request quote →')));
+};
+
+const addonCard = a => {
+  const toggleBtn = el('button', { class: 'btn btn-sm addon-toggle', type: 'button', dataset: { addonToggle: a.id } }, '+ Add');
+  toggleBtn.addEventListener('click', () => toggleAddOn(a.id));
+  return el('article', { class: 'pf-addon-card', dataset: { addonCard: a.id } },
+    el('div', { class: 'pf-svc-top' },
+      el('div', { class: 'pf-svc-title' },
+        el('h4', { class: 'h3' }, a.name),
+        el('span', { class: 'pf-pill' }, `Per ${a.unit}`)),
+      el('span', { class: 'pf-price' }, Number.isInteger(a.rateCents) ? `+${money(a.rateCents)} / ${a.unit}` : 'Custom quote')),
+    a.summary ? el('p', {}, a.summary) : null,
+    el('div', { class: 'pf-svc-foot' }, toggleBtn));
+};
+
+$('#pf-services').replaceChildren(
+  howItWorks,
+  ...cfg.services.map(svcCard),
+  cfg.addOns.length ? el('div', { class: 'pf-addons-sec' },
+    el('div', { class: 'pf-addons-head' },
+      el('h3', { class: 'pf-h', style: 'margin:0' }, 'Optional add-ons'),
+      el('span', { class: 'label' }, 'Pair with any service')),
+    el('div', { class: 'pf-addons-grid' }, cfg.addOns.map(addonCard))) : null
+);
+
+// ---------- sidebar quote builder ----------
+$('#qb-services').replaceChildren(...cfg.services.map(s => {
+  const b = el('button', { class: 'qb-pill', type: 'button', dataset: { qbSvc: s.id }, 'aria-pressed': 'false' }, s.name);
+  b.addEventListener('click', () => toggleService(s.id));
+  return b;
+}));
+
+const songVal = el('span', { class: 'qb-count', 'aria-live': 'polite' }, '1');
+const setSongs = n => { qState.songs = Math.min(50, Math.max(1, n)); syncQuoteUI(); };
+$('#qb-songs').replaceChildren(el('div', { class: 'stepper qb-stepper' },
+  el('button', { type: 'button', 'aria-label': 'Fewer songs', onclick: () => setSongs(qState.songs - 1) }, '−'),
+  songVal,
+  el('button', { type: 'button', 'aria-label': 'More songs', onclick: () => setSongs(qState.songs + 1) }, '+')));
+
+$('#qb-addons').replaceChildren(...cfg.addOns.map(a => {
+  const input = el('input', { type: 'checkbox', dataset: { qbAddon: a.id } });
+  input.addEventListener('change', () => toggleAddOn(a.id));
+  return el('label', { class: 'qb-check' },
+    input,
+    el('span', { class: 'qb-check-name' }, a.name),
+    el('span', { class: 'qb-check-unit' }, Number.isInteger(a.rateCents) ? `+${money(a.rateCents)}/${a.unit}` : `/${a.unit}`));
+}));
+
+function syncQuoteUI() {
+  songVal.textContent = String(qState.songs);
+  const selServices = cfg.services.filter(s => qState.services.has(s.id));
+  const selAddOns = cfg.addOns.filter(a => qState.addOns.has(a.id));
+
+  // Sync sidebar pills & checkboxes
+  $$('[data-qb-svc]').forEach(b => {
+    const on = qState.services.has(b.dataset.qbSvc);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  $$('[data-qb-addon]').forEach(inp => { inp.checked = qState.addOns.has(inp.dataset.qbAddon); });
+
+  // Sync main service & add-on cards
+  $$('[data-svc-card]').forEach(c => c.classList.toggle('is-selected', qState.services.has(c.dataset.svcCard)));
+  $$('[data-svc-toggle]').forEach(b => {
+    const on = qState.services.has(b.dataset.svcToggle);
+    b.textContent = on ? 'Selected ✓' : '+ Add to quote';
+    b.classList.toggle('btn-selected', on);
+  });
+  $$('[data-addon-card]').forEach(c => c.classList.toggle('is-selected', qState.addOns.has(c.dataset.addonCard)));
+  $$('[data-addon-toggle]').forEach(b => {
+    const on = qState.addOns.has(b.dataset.addonToggle);
+    b.textContent = on ? 'Added ✓' : '+ Add to quote';
+    b.classList.toggle('btn-selected', on);
+  });
+
+  // Summary lines & estimate
+  const lines = [];
+  let total = 0, allPriced = selServices.length > 0;
+  for (const s of selServices) {
+    const lineCents = Number.isInteger(s.rateCents) ? s.rateCents * qState.songs : null;
+    if (lineCents == null) allPriced = false; else total += lineCents;
+    lines.push(el('li', {},
+      el('span', {}, `${s.name}${qState.songs > 1 ? ` × ${qState.songs}` : ''}`),
+      el('span', {}, lineCents != null ? money(lineCents) : 'Quote')));
+  }
+  for (const a of selAddOns) {
+    const qty = a.unit === 'song' ? qState.songs : 1;
+    const lineCents = Number.isInteger(a.rateCents) ? a.rateCents * qty : null;
+    if (lineCents == null) allPriced = false; else total += lineCents;
+    lines.push(el('li', {},
+      el('span', {}, `${a.name}${qty > 1 ? ` × ${qty}` : ''}`),
+      el('span', {}, lineCents != null ? money(lineCents) : 'Quote')));
+  }
+  const dep = cfg.payment?.depositPercent || 50;
+  lines.push(el('li', { class: 'qb-total' },
+    el('span', {}, allPriced ? `Est. total (${dep}% deposit)` : 'Pricing'),
+    el('span', {}, allPriced ? money(total) : `Custom · ${dep}% deposit`)));
+
+  $('#quote-lines').replaceChildren(...lines);
+  $('#qb-cta').href = quoteHref();
+}
+syncQuoteUI();
 
 // ---------- samples ----------
 const sampleCredits = top.credits.slice(0, 12);
@@ -111,6 +252,7 @@ $('#pf-reviews').replaceChildren(rv.count
 const faq = [
   ['What files do I send?', el('ul', {}, (cfg.intake?.guidelines || []).map(g => el('li', {}, g)))],
   ['What is included?', cfg.includedDeliverables.join(', ') + '.'],
+  ['Can you tune vocals before mixing?', 'Yes — add Vocal Tuning when requesting a quote for natural pitch correction and timing alignment on lead and background vocals.'],
   ['How many revisions?', 'Two rounds per song. More can be added to a proposal.'],
   ['How does payment work?', `Through Stripe after you accept a proposal: a ${cfg.payment?.depositPercent || 50}% deposit with the balance due on approval, or the full amount up front.`],
   ['How long does it take?', 'Each proposal states a delivery time. It starts once files and payment are in.'],
@@ -118,8 +260,3 @@ const faq = [
 ];
 $('#pf-faq').replaceChildren(...faq.map(([q, a]) => el('details', {}, el('summary', {}, q), el('div', { class: 'ans' }, a))),
   el('p', { class: 'pf-more' }, el('a', { href: '/terms' }, 'Booking terms')));
-
-// ---------- quote card ----------
-$('#quote-lines').replaceChildren(
-  ...cfg.services.map(s => el('li', {}, el('span', {}, s.name), el('span', {}, Number.isInteger(s.rateCents) ? `from ${money(s.rateCents)}` : 'Quote'))),
-  el('li', {}, el('span', {}, 'Reply time'), el('span', {}, 'Usually within a day')));

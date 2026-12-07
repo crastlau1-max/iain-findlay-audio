@@ -1,7 +1,7 @@
 // Client project page: thread, proposal, payment, delivery approval, revisions and review.
 // Opens by project id for a signed in client, or by the private token link from older emails.
-import { $, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=9';
-import { initNav, me } from './nav.js?v=9';
+import { $, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=10';
+import { initNav, me } from './nav.js?v=10';
 
 initNav();
 
@@ -179,10 +179,12 @@ function filesCard() {
 
 function requestCard() {
   const r = data.request;
+  const addonLabel = { vocal_tuning: 'Vocal Tuning', live_drums: 'Live Drum Recording' };
+  const addons = [...new Set([...(r.addOns || []), ...(r.liveDrums ? ['live_drums'] : [])])].map(id => addonLabel[id] || id);
   return el('section', { class: 'pj-panel' }, el('div', { class: 'ph' }, 'Your request'),
     el('div', { class: 'pb' }, el('dl', { class: 'kv2' },
       el('dt', {}, 'Services'), el('dd', {}, r.services.map(s => s[0].toUpperCase() + s.slice(1)).join(', ')),
-      r.liveDrums ? [el('dt', {}, 'Add-on'), el('dd', {}, 'Live Drum Recording')] : '',
+      addons.length ? [el('dt', {}, 'Add-ons'), el('dd', {}, addons.join(', '))] : '',
       el('dt', {}, 'Songs'), el('dd', {}, String(r.songs)),
       r.deadline ? [el('dt', {}, 'Deadline'), el('dd', {}, r.deadline)] : '',
       r.budget ? [el('dt', {}, 'Budget'), el('dd', {}, r.budget)] : '',

@@ -1052,3 +1052,48 @@ main { animation: pageEnter .3s cubic-bezier(.22, 1, .36, 1) both; }
 
 .pf-faq summary::after { transition: transform .2s ease, color .2s ease; }
 .pf-faq details[open] .ans { animation: panelIn .2s ease; }
+
+/* ---------- standardized booking cards & interactive quote builder ---------- */
+.pf-svc { justify-items: stretch; gap: 12px; }
+.pf-svc.is-selected, .pf-addon-card.is-selected { border-color: rgba(224,83,61,.55); background: linear-gradient(180deg, rgba(224,83,61,.055), transparent 120px), var(--surface); }
+.pf-svc-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pf-pill { font-size: 11.5px; font-weight: 600; color: var(--text-2); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--bg-deep); }
+.pf-svc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.pf-svc-link { font-size: 13.5px; color: var(--muted); transition: color .18s ease, transform .18s ease; }
+.pf-svc-link:hover { color: var(--accent-hi); transform: translateX(2px); }
+.btn-selected { border-color: rgba(224,83,61,.6); background: var(--accent-wash); color: var(--accent-hi); }
+.btn-selected:hover { border-color: var(--accent); background: rgba(224,83,61,.16); }
+
+.pf-addons-sec { margin-top: 20px; display: grid; gap: 12px; }
+.pf-addons-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pf-addons-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .pf-addons-grid { grid-template-columns: 1fr; } }
+.pf-addon-card { padding: 18px; border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--surface); display: grid; gap: 10px; align-content: space-between; transition: transform .22s cubic-bezier(.22,1,.36,1), border-color .2s ease, background .2s ease; }
+.pf-addon-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.22); }
+.pf-addon-card p { margin: 0; font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
+
+.qb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.qb-reply { font-size: 11.5px; color: var(--ok); padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(127,193,154,.35); background: rgba(127,193,154,.08); }
+.qb-group { display: grid; gap: 8px; }
+.qb-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.qb-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.qb-pill { height: 34px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: var(--r-1); background: var(--bg-deep); color: var(--text-2); font-size: 13px; font-weight: 600; transition: all .18s ease; }
+.qb-pill:hover { color: var(--text); border-color: rgba(255,255,255,.24); }
+.qb-pill.on { border-color: rgba(224,83,61,.65); background: var(--accent-wash); color: var(--text); }
+.qb-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.qb-stepper { height: 34px; }
+.qb-stepper button { width: 32px; height: 32px; }
+.qb-count { min-width: 34px; text-align: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.qb-checks { display: grid; gap: 6px; }
+.qb-check { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--bg-deep); cursor: pointer; font-size: 13.5px; transition: border-color .18s ease, background .18s ease; }
+.qb-check:hover { border-color: var(--line-2); }
+.qb-check:has(input:checked) { border-color: rgba(224,83,61,.55); background: var(--accent-wash); }
+.qb-check input { accent-color: var(--accent); width: 15px; height: 15px; flex: none; margin: 0; }
+.qb-check-name { flex: 1; color: var(--text); font-weight: 500; }
+.qb-check-unit { font-size: 12px; color: var(--muted); }
+.qb-summary { margin: 2px 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.qb-summary li.qb-total { padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--line); font-weight: 600; color: var(--text); }
+.qb-summary li.qb-total span:last-child { color: var(--accent-hi); }
+
+.addon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .addon-grid { grid-template-columns: 1fr; } }
