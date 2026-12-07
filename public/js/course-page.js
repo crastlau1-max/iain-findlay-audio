@@ -1,7 +1,7 @@
 // Recording course page. Everything comes from config/studio.json → course;
 // anything not filled in yet shows as "To be announced".
-import { $, $$, el, api, money } from './lib.js?v=13';
-import { initNav } from './nav.js?v=13';
+import { $, $$, el, api, money } from './lib.js?v=14';
+import { initNav } from './nav.js?v=14';
 
 initNav();
 
@@ -11,9 +11,15 @@ function show(name) {
   tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
   $$('.pf-panel').forEach(p => { p.hidden = p.dataset.panel !== name; });
 }
-tabs.forEach(t => t.addEventListener('click', () => { history.replaceState(null, '', `#${t.dataset.tab}`); show(t.dataset.tab); }));
-addEventListener('hashchange', () => show(location.hash.slice(1)));
-show(location.hash.slice(1));
+const readTab = () => new URLSearchParams(location.search).get('tab') || location.hash.slice(1);
+tabs.forEach(t => t.addEventListener('click', () => {
+  const url = t.dataset.tab === 'schedule' ? location.pathname : `${location.pathname}?tab=${encodeURIComponent(t.dataset.tab)}`;
+  history.replaceState(null, '', url);
+  show(t.dataset.tab);
+}));
+addEventListener('popstate', () => show(readTab()));
+addEventListener('hashchange', () => show(readTab()));
+show(readTab());
 
 const [cfg, stats] = await Promise.all([api('/api/config'), api('/api/credits/stats').catch(() => null)]);
 const c = cfg.course || {};
@@ -45,11 +51,11 @@ $('#c-prep').replaceChildren(...[
 // ---------- dates ----------
 const sessions = c.sessions || [];
 $('#c-dates').replaceChildren(sessions.length
-  ? el('ul', { class: 'c-sessions' }, sessions.map(s => el('li', {},
+  ? el('div', { class: 'pf-box pf-box-pad' }, el('ul', { class: 'c-sessions' }, sessions.map(s => el('li', {},
       el('div', {}, el('div', { class: 'c-when' }, s.end && s.end !== s.start ? `${fmtDay(s.start)} – ${fmtDay(s.end)}` : fmtDay(s.start)), s.note ? el('div', { class: 'label' }, s.note) : null),
       el('span', { class: `status${s.full ? '' : ' s-proposal'}` }, s.full ? 'Full' : s.seatsLeft != null ? `${s.seatsLeft} spots left` : 'Open'),
-      s.full ? null : el('a', { class: 'btn btn-sm', href: '/book/request?course=1' }, 'Enroll'))))
-  : el('div', { class: 'rv-empty' }, el('p', {}, 'Upcoming Burbank dates are being scheduled. Leave your email to get first access when seats open.'), el('a', { class: 'btn btn-primary btn-sm', href: '/book/request?course=1' }, 'Get notified when dates open')));
+      s.full ? null : el('a', { class: 'btn btn-sm', href: '/book/request?course=1' }, 'Enroll')))))
+  : el('div', { class: 'pf-box pf-empty' }, el('p', {}, 'Upcoming Burbank dates are being scheduled. Leave your email to get first access when seats open.'), el('a', { class: 'btn btn-primary btn-sm', href: '/book/request?course=1' }, 'Get notified when dates open')));
 
 // ---------- instructor ----------
 const portrait = el('img', { src: '/assets/iain-findlay-portrait.jpg', alt: 'Iain Findlay' });

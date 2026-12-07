@@ -1,6 +1,6 @@
 // Account: projects, profile, password, email verification.
-import { $, $$, el, api, money, toast } from './lib.js?v=13';
-import { initNav, me } from './nav.js?v=13';
+import { $, $$, el, api, money, toast } from './lib.js?v=14';
+import { initNav, me } from './nav.js?v=14';
 
 initNav();
 const q = new URLSearchParams(location.search);
@@ -20,16 +20,22 @@ else {
 }
 
 function render() {
-  // tabs
+  // tabs (kept in ?tab= so pressing Enter in the URL bar reloads)
   const tabs = $$('.pf-tabs [role="tab"]');
   const show = name => {
     if (!tabs.some(t => t.dataset.tab === name)) name = 'projects';
     tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
     $$('.pf-panel').forEach(p => { p.hidden = p.dataset.panel !== name; });
   };
-  tabs.forEach(t => t.addEventListener('click', () => { history.replaceState(null, '', `#${t.dataset.tab}`); show(t.dataset.tab); }));
-  show(location.hash.slice(1));
-  addEventListener('hashchange', () => show(location.hash.slice(1)));
+  const readTab = () => new URLSearchParams(location.search).get('tab') || location.hash.slice(1);
+  tabs.forEach(t => t.addEventListener('click', () => {
+    const url = t.dataset.tab === 'projects' ? location.pathname : `${location.pathname}?tab=${encodeURIComponent(t.dataset.tab)}`;
+    history.replaceState(null, '', url);
+    show(t.dataset.tab);
+  }));
+  show(readTab());
+  addEventListener('popstate', () => show(readTab()));
+  addEventListener('hashchange', () => show(readTab()));
 
   // verification banner
   const banner = $('#verify-banner');

@@ -1,5 +1,5 @@
 // Homepage project request form (step one of the SoundBetter style flow).
-import { $, $$, el, api, icons, money } from './lib.js?v=13';
+import { $, $$, el, api, icons, money } from './lib.js?v=14';
 
 export function mountRequest(cfg) {
   const form = $('#request-form');

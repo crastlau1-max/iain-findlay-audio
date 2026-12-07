@@ -1,20 +1,26 @@
 // Booking profile: standardized services, add-ons, interactive quote builder, samples, reviews and FAQ.
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=13';
-import * as player from './player.js?v=13';
-import { initNav } from './nav.js?v=13';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=14';
+import * as player from './player.js?v=14';
+import { initNav } from './nav.js?v=14';
 
 initNav();
 
-// ---------- tabs (one panel at a time, kept in the address) ----------
+// ---------- tabs (one panel at a time, kept in ?tab= so pressing Enter in the URL bar reloads) ----------
 const tabs = $$('.pf-tabs [role="tab"]');
 function show(name) {
   if (!tabs.some(t => t.dataset.tab === name)) name = 'services';
   tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
   $$('.pf-panel').forEach(p => { p.hidden = p.dataset.panel !== name; });
 }
-tabs.forEach(t => t.addEventListener('click', () => { history.replaceState(null, '', `#${t.dataset.tab}`); show(t.dataset.tab); }));
-show(location.hash.slice(1));
-addEventListener('hashchange', () => show(location.hash.slice(1)));
+const readTab = () => new URLSearchParams(location.search).get('tab') || location.hash.slice(1);
+tabs.forEach(t => t.addEventListener('click', () => {
+  const url = t.dataset.tab === 'services' ? location.pathname : `${location.pathname}?tab=${encodeURIComponent(t.dataset.tab)}`;
+  history.replaceState(null, '', url);
+  show(t.dataset.tab);
+}));
+show(readTab());
+addEventListener('popstate', () => show(readTab()));
+addEventListener('hashchange', () => show(readTab()));
 
 const [cfg, stats, hl, top, rv] = await Promise.all([
   api('/api/config'),
@@ -102,7 +108,7 @@ const howItWorks = el('ol', { class: 'how-steps', 'aria-label': 'How booking wor
 ].map(([n, t, d]) => el('li', {}, el('span', { class: 'n' }, n), el('span', { class: 't' }, t), el('span', { class: 'd' }, d))));
 
 const svcCard = s => {
-  const toggleBtn = el('button', { class: 'btn btn-sm svc-toggle', type: 'button', dataset: { svcToggle: s.id } }, 'Add to quote');
+  const toggleBtn = el('button', { class: 'btn btn-sm svc-toggle', type: 'button', dataset: { svcToggle: s.id } }, 'Select');
   toggleBtn.addEventListener('click', () => toggleService(s.id));
   return el('article', { class: 'pf-svc', dataset: { svcCard: s.id } },
     el('div', { class: 'pf-svc-top' },
@@ -114,9 +120,7 @@ const svcCard = s => {
     el('ul', { class: 'pf-incl' },
       ...cfg.includedDeliverables.map(d => el('li', { html: icons.check }, d)),
       el('li', { html: icons.check }, '2 revision rounds')),
-    el('div', { class: 'pf-svc-foot' },
-      toggleBtn,
-      el('a', { class: 'pf-svc-link', href: `/book/request?services=${encodeURIComponent(s.id)}` }, 'Request quote →')));
+    el('div', { class: 'pf-svc-foot' }, toggleBtn));
 };
 
 const addonCard = a => {
@@ -133,13 +137,15 @@ const addonCard = a => {
 };
 
 $('#pf-services').replaceChildren(
-  howItWorks,
   ...cfg.services.map(svcCard),
   cfg.addOns.length ? el('div', { class: 'pf-addons-sec' },
-    el('div', { class: 'pf-addons-head' },
+    el('div', { class: 'pf-subhead', style: 'margin:0' },
       el('h3', { class: 'pf-h', style: 'margin:0' }, 'Optional add-ons'),
       el('span', { class: 'label' }, 'Pair with any service')),
-    el('div', { class: 'pf-addons-grid' }, cfg.addOns.map(addonCard))) : null
+    el('div', { class: 'pf-addons-grid' }, cfg.addOns.map(addonCard))) : null,
+  el('div', { class: 'pf-addons-sec' },
+    el('h3', { class: 'pf-h', style: 'margin:0' }, 'How it works'),
+    howItWorks)
 );
 
 // ---------- sidebar quote builder ----------
@@ -182,13 +188,13 @@ function syncQuoteUI() {
   $$('[data-svc-card]').forEach(c => c.classList.toggle('is-selected', qState.services.has(c.dataset.svcCard)));
   $$('[data-svc-toggle]').forEach(b => {
     const on = qState.services.has(b.dataset.svcToggle);
-    b.textContent = on ? 'Selected ✓' : '+ Add to quote';
+    b.textContent = on ? 'Selected ✓' : 'Select';
     b.classList.toggle('btn-selected', on);
   });
   $$('[data-addon-card]').forEach(c => c.classList.toggle('is-selected', qState.addOns.has(c.dataset.addonCard)));
   $$('[data-addon-toggle]').forEach(b => {
     const on = qState.addOns.has(b.dataset.addonToggle);
-    b.textContent = on ? 'Added ✓' : '+ Add to quote';
+    b.textContent = on ? 'Added ✓' : '+ Add';
     b.classList.toggle('btn-selected', on);
   });
 
@@ -239,14 +245,14 @@ player.onChange(({ id, playing }) => {
 // ---------- reviews ----------
 const fmtDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 $('#pf-reviews').replaceChildren(rv.count
-  ? el('div', {},
+  ? el('div', { class: 'pf-box pf-box-pad' },
       el('div', { class: 'rv-sum' }, el('span', { class: 'rv-avg' }, rv.average.toFixed(1)), el('span', { class: 'stars' }, stars(rv.average)), el('span', { class: 'label' }, `${rv.count} review${rv.count === 1 ? '' : 's'}`)),
       el('ul', { class: 'rv-list' }, rv.reviews.map(r => el('li', {},
         el('div', { class: 'rv-top' }, el('strong', {}, r.name), el('span', { class: 'stars', 'aria-label': `${r.stars} of 5` }, stars(r.stars)), el('span', { class: 'label' }, `${fmtDate(r.createdAt)}${r.source !== 'site' ? ` · ${r.source[0].toUpperCase()}${r.source.slice(1)}` : ''}`)),
         r.services?.length ? el('div', { class: 'label' }, r.services.map(s => s[0].toUpperCase() + s.slice(1)).join(', ')) : null,
         el('p', {}, r.text),
         r.reply ? el('div', { class: 'rv-reply' }, el('strong', {}, 'Iain: '), r.reply) : null))))
-  : el('div', { class: 'rv-empty' }, el('p', {}, 'No reviews yet.'), el('a', { href: cfg.soundbetterUrl, target: '_blank', rel: 'noopener' }, 'Reviews on SoundBetter')));
+  : el('div', { class: 'pf-box pf-empty' }, el('p', {}, 'No direct reviews yet.'), el('a', { class: 'btn btn-sm', href: cfg.soundbetterUrl, target: '_blank', rel: 'noopener' }, 'Read reviews on SoundBetter')));
 
 // ---------- FAQ ----------
 const faq = [

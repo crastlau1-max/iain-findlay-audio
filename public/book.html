@@ -13,8 +13,8 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=13">
-  <link rel="stylesheet" href="/css/site.css?v=13">
+  <link rel="stylesheet" href="/css/fonts.css?v=14">
+  <link rel="stylesheet" href="/css/site.css?v=14">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -33,14 +33,13 @@
 
 <main id="main">
   <section class="pf-cover" aria-hidden="true"><img src="/assets/studio-room.jpg" alt=""></section>
-  <section class="wrap pf-head">
+  <section class="wrap pf-head pf-head-compact">
     <div class="pf-avatar"><img src="/assets/iain-findlay-portrait.jpg" alt="Iain Findlay" onerror="this.remove();this.parentNode.textContent='IF'"></div>
     <div class="pf-id">
       <h1 class="pf-name">Iain Findlay</h1>
       <div class="pf-sub">Recording, mixing and mastering engineer · Los Angeles, CA</div>
       <div id="pf-meta" class="pf-meta"></div>
     </div>
-    <div class="pf-actions"><a class="btn btn-primary" href="/book/request">Request a quote</a></div>
   </section>
 
   <div class="wrap">
@@ -56,17 +55,24 @@
   <section class="wrap pf-grid">
     <div class="pf-main">
       <div class="pf-panel" data-panel="overview" hidden>
-        <dl id="pf-facts" class="pf-facts"></dl>
-        <h2 class="pf-h">Selected credits</h2>
+        <div class="pf-box"><dl id="pf-facts" class="pf-facts"></dl></div>
+        <div class="pf-subhead">
+          <h2 class="pf-h" style="margin:0">Selected credits</h2>
+          <a class="pf-sublink" href="/credits">All credits →</a>
+        </div>
         <div id="pf-selected" class="pf-covers"></div>
       </div>
       <div class="pf-panel" data-panel="services"><div id="pf-services" class="pf-services"></div></div>
       <div class="pf-panel" data-panel="samples" hidden>
-        <ul id="pf-samples" class="pf-samples"></ul>
-        <p class="pf-more"><a href="/credits">All credits</a></p>
+        <div class="pf-box">
+          <ul id="pf-samples" class="pf-samples"></ul>
+          <div class="pf-box-foot"><a href="/credits">Browse full catalog →</a></div>
+        </div>
       </div>
       <div class="pf-panel" data-panel="reviews" hidden><div id="pf-reviews"></div></div>
-      <div class="pf-panel" data-panel="faq" hidden><div id="pf-faq" class="pf-faq"></div></div>
+      <div class="pf-panel" data-panel="faq" hidden>
+        <div class="pf-box pf-box-pad"><div id="pf-faq" class="pf-faq"></div></div>
+      </div>
     </div>
 
     <aside class="pf-side">
@@ -130,6 +136,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/book-page.js?v=13"></script>
+<script type="module" src="/js/book-page.js?v=14"></script>
 </body>
 </html>

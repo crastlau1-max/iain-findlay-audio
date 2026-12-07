@@ -13,8 +13,8 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=13">
-  <link rel="stylesheet" href="/css/site.css?v=13">
+  <link rel="stylesheet" href="/css/fonts.css?v=14">
+  <link rel="stylesheet" href="/css/site.css?v=14">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -56,19 +56,19 @@
     <div class="pf-main">
       <div class="pf-panel" data-panel="schedule">
         <div id="c-days" class="c-days"></div>
-        <dl id="c-prep" class="pf-facts" style="margin-top:28px"></dl>
+        <div class="pf-box" style="margin-top:20px"><dl id="c-prep" class="pf-facts"></dl></div>
       </div>
       <div class="pf-panel" data-panel="dates" hidden><div id="c-dates"></div></div>
-      <div class="pf-panel" data-panel="instructor" hidden><div id="c-instructor"></div></div>
+      <div class="pf-panel" data-panel="instructor" hidden><div class="pf-box pf-box-pad"><div id="c-instructor"></div></div></div>
       <div class="pf-panel" data-panel="location" hidden>
-        <dl id="c-location" class="pf-facts"></dl>
+        <div class="pf-box"><dl id="c-location" class="pf-facts"></dl></div>
         <h2 class="pf-h">Equipment</h2>
-        <div id="c-gear"></div>
+        <div class="pf-box pf-box-pad"><div id="c-gear"></div></div>
       </div>
       <div class="pf-panel" data-panel="faq" hidden>
-        <div id="c-faq" class="pf-faq"></div>
+        <div class="pf-box pf-box-pad"><div id="c-faq" class="pf-faq"></div></div>
         <h2 class="pf-h">Policies</h2>
-        <ul id="c-policies" class="c-list"></ul>
+        <div class="pf-box pf-box-pad"><ul id="c-policies" class="c-list"></ul></div>
       </div>
     </div>
 
@@ -100,6 +100,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/course-page.js?v=13"></script>
+<script type="module" src="/js/course-page.js?v=14"></script>
 </body>
 </html>

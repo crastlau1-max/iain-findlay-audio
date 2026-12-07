@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=13">
-  <link rel="stylesheet" href="/css/site.css?v=13">
+  <link rel="stylesheet" href="/css/fonts.css?v=14">
+  <link rel="stylesheet" href="/css/site.css?v=14">
 </head>
 <body>
 <header class="nav">
@@ -124,6 +124,8 @@
     <nav aria-label="Footer">
       <a href="/credits">Credits</a>
       <a href="/book">Book</a>
+      <a href="/course">Course</a>
+      <a href="/live">Live</a>
       <a href="https://muso.ai/profile/fb595b26-5c7a-422a-8e1a-fac8ca9971e2" target="_blank" rel="noopener">Muso.ai</a>
       <a data-soundbetter href="https://soundbetter.com/profiles/57541-iain-findlay" target="_blank" rel="noopener">SoundBetter</a>
       <a href="https://www.twitch.tv/alrightiain" target="_blank" rel="noopener">Twitch</a>
@@ -131,7 +133,7 @@
     </nav>
   </div>
 </footer>
-<script type="module">import { initNav } from '/js/nav.js?v=13'; import { api } from '/js/lib.js?v=13'; initNav();
+<script type="module">import { initNav } from '/js/nav.js?v=14'; import { api } from '/js/lib.js?v=14'; initNav();
 try { const c = await api('/api/config'); document.querySelectorAll('[data-loy]').forEach(n => { const v = c.loyalty?.[n.dataset.loy]; if (v != null) n.textContent = v; }); } catch {}</script>
 </body>
 </html>
