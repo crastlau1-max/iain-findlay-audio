@@ -1,6 +1,6 @@
 // Sign in, create account, forgot password and reset password on one page.
-import { $, $$, api } from './lib.js?v=23';
-import { initNav, me } from './nav.js?v=23';
+import { $, $$, api } from './lib.js?v=24';
+import { initNav, me } from './nav.js?v=24';
 
 initNav();
 const q = new URLSearchParams(location.search);

@@ -13,8 +13,8 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=23">
-  <link rel="stylesheet" href="/css/site.css?v=23">
+  <link rel="stylesheet" href="/css/fonts.css?v=24">
+  <link rel="stylesheet" href="/css/site.css?v=24">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -39,36 +39,38 @@
       <div class="pf-sub" id="c-sub">Glenwood Place Studios · Burbank, CA</div>
       <div class="pf-meta" id="c-meta"></div>
     </div>
-    <div class="pf-actions"><a class="btn btn-primary" href="/book/request?course=1">Enroll</a></div>
   </section>
 
-  <div class="wrap">
-    <div class="pf-tabs" role="tablist" aria-label="Course">
-      <button role="tab" type="button" data-tab="schedule" aria-selected="true">Schedule</button>
-      <button role="tab" type="button" data-tab="dates" aria-selected="false">Dates</button>
-      <button role="tab" type="button" data-tab="instructor" aria-selected="false">Instructor</button>
-      <button role="tab" type="button" data-tab="location" aria-selected="false">Location</button>
-      <button role="tab" type="button" data-tab="faq" aria-selected="false">FAQ</button>
-    </div>
-  </div>
-
-  <section class="wrap pf-grid">
-    <div class="pf-main">
-      <div class="pf-panel" data-panel="schedule">
+  <section class="wrap pf-grid" style="padding-top:24px">
+    <div class="pf-main c-unified">
+      <div>
+        <h2 class="pf-h" style="margin-top:0">Three-day syllabus</h2>
         <div id="c-days" class="c-days"></div>
-        <div class="pf-box" style="margin-top:20px"><dl id="c-prep" class="pf-facts"></dl></div>
       </div>
-      <div class="pf-panel" data-panel="dates" hidden><div id="c-dates"></div></div>
-      <div class="pf-panel" data-panel="instructor" hidden><div class="pf-box pf-box-pad"><div id="c-instructor"></div></div></div>
-      <div class="pf-panel" data-panel="location" hidden>
-        <div class="pf-box"><dl id="c-location" class="pf-facts"></dl></div>
-        <h2 class="pf-h">Equipment</h2>
+
+      <div>
+        <h2 class="pf-h">Upcoming dates</h2>
+        <div id="c-dates"></div>
+      </div>
+
+      <div>
+        <h2 class="pf-h">Location, prep &amp; policies</h2>
+        <div class="pf-box"><dl id="c-info" class="pf-facts"></dl></div>
+      </div>
+
+      <div id="c-gear-sec" hidden>
+        <h2 class="pf-h">Studio equipment</h2>
         <div class="pf-box pf-box-pad"><div id="c-gear"></div></div>
       </div>
-      <div class="pf-panel" data-panel="faq" hidden>
+
+      <div>
+        <h2 class="pf-h">Instructor</h2>
+        <div class="pf-box pf-box-pad"><div id="c-instructor"></div></div>
+      </div>
+
+      <div>
+        <h2 class="pf-h">FAQ</h2>
         <div class="pf-box pf-box-pad"><div id="c-faq" class="pf-faq"></div></div>
-        <h2 class="pf-h">Policies</h2>
-        <div class="pf-box pf-box-pad"><ul id="c-policies" class="c-list"></ul></div>
       </div>
     </div>
 
@@ -100,6 +102,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/course-page.js?v=23"></script>
+<script type="module" src="/js/course-page.js?v=24"></script>
 </body>
 </html>

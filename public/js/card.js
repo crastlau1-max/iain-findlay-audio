@@ -1,5 +1,5 @@
 // Client side: a private punch card reached by a secret link from Iain.
-import { $, el, api } from './lib.js?v=23';
+import { $, el, api } from './lib.js?v=24';
 
 const root = $('#card-root');
 const token = location.pathname.split('/').pop();
