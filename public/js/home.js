@@ -2,9 +2,9 @@
 const moved = { '#book': '/book', '#loyalty': '/book#loyalty', '#course': '/course', '#live': '/live', '#work': '/credits' };
 if (moved[location.hash]) location.replace(moved[location.hash].replace(/(#.*)?$/, m => location.search + m));
 
-import { $, el, api, icons, artwork, badges } from './lib.js?v=5';
-import * as player from './player.js?v=5';
-import { initNav } from './nav.js?v=5';
+import { $, el, api, icons, artwork, badges, money } from './lib.js?v=6';
+import * as player from './player.js?v=6';
+import { initNav } from './nav.js?v=6';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 initNav();
@@ -66,7 +66,7 @@ first.forEach((c, i) => {
   const kind = i === 0 ? 'lead' : i < 3 ? 'side' : 'small';
   const tile = el('button', { class: `plaque ${kind}`, type: 'button' });
   tile._kind = kind;
-  tile.addEventListener('click', () => player.play(tile._credit));
+  tile.addEventListener('click', () => player.play(tile._credit, pool));
   setTile(tile, c, false);
   tiles.push(tile);
   wall.append(tile);
@@ -101,7 +101,7 @@ player.onChange(({ id, playing }) => {
     p.querySelectorAll('.play-hint').forEach(h => h.innerHTML = on ? icons.pause : icons.play);
   });
 });
-$('#hear-btn').addEventListener('click', () => player.play(tiles[0]._credit));
+$('#hear-btn').addEventListener('click', () => player.play(tiles[0]._credit, pool));
 
 // ---------- metrics: count up on load; streams keep ticking at a conservative rate ----------
 const fmtInt = n => Math.floor(n).toLocaleString('en-US');
@@ -153,6 +153,22 @@ if (!reduceMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) {
 }
 
 // ---------- services ----------
-$('#svc-cards').replaceChildren(...cfg.services.map(sv => el('a', { class: 'card', href: '/book' },
-  el('h3', { class: 'h3' }, sv.name), el('span', { class: 'more' }, 'Request a quote'))));
+$('#svc-cards').replaceChildren(...cfg.services.map(sv => el('a', { class: 'card', href: `/book/request?service=${encodeURIComponent(sv.id)}` },
+  el('h3', { class: 'h3' }, sv.name),
+  Number.isInteger(sv.rateCents) ? el('div', { class: 'label' }, `From ${money(sv.rateCents)} / ${sv.unit}`) : null,
+  el('span', { class: 'more' }, 'Request a quote'))));
+
+// ---------- course callout ----------
+const c = cfg.course;
+const courseSlot = $('#course-callout');
+if (courseSlot && c) {
+  const details = [c.venue && c.city ? `${c.venue}, ${c.city}` : c.venue || c.city, c.lengthDays ? `${c.lengthDays} days` : null, c.classSize, Number.isInteger(c.priceCents) ? money(c.priceCents) : null].filter(Boolean).join(' · ');
+  courseSlot.replaceChildren(
+    el('div', { class: 'course-band' },
+      el('div', {},
+        el('div', { class: 'label', style: 'text-transform:uppercase;letter-spacing:0.08em' }, 'In-studio workshop'),
+        el('h2', { class: 'h2', style: 'margin-top:6px' }, c.title || 'Recording course'),
+        details ? el('p', { class: 'lede', style: 'margin:10px 0 0' }, details) : null),
+      el('a', { class: 'btn btn-primary', href: '/course' }, 'View syllabus')));
+}
 document.querySelectorAll('[data-soundbetter]').forEach(a => a.href = cfg.soundbetterUrl);

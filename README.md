@@ -33,7 +33,7 @@ Clients can review a project once it's completed. Reviews live in `data/reviews.
 2. **Overrides.** `data/credit-overrides.json` fixes spelling (Muso lists many Kid Cudi tracks as "Kid Kudi"), merges legal names (Onika Maraj, Tauheed Epps), and excludes five "Release the Hounds" entries by other artists that Muso matched by title.
 3. **Certifications.** `data/certifications.json` holds RIAA and Grammy recognition, each with a source link. Nothing is badged without an entry.
 4. **Covers.** In order: a cover you set in `data/artwork-overrides.json` (URL or a file in `public/covers/`), then the release cover Muso links to the credit (640px from Spotify's image CDN), then Deezer, then Apple. Tracks from the same release share a cover.
-5. **Previews.** Deezer first (free, no key), Apple as fallback, cached in `data/covers-cache.json`. Deezer preview links expire, so `/api/preview/:id` fetches a fresh one and caches the audio in `data/previews/`. Previews are served same origin so the deck's VU meters can read the signal.
+5. **Previews.** Deezer first (free, no key), Apple as fallback, cached in `data/covers-cache.json`. Deezer preview links expire, so `/api/preview/:id` fetches a fresh one and caches the audio in `data/audio-cache/`. Previews are served same origin so the deck's VU meters can read the signal.
 
 `GET /api/credits/status` shows sync and matching progress.
 

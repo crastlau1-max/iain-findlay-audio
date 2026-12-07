@@ -1,6 +1,6 @@
 // Account: projects, profile, password, email verification.
-import { $, $$, el, api, money, toast } from './lib.js?v=5';
-import { initNav, me } from './nav.js?v=5';
+import { $, $$, el, api, money, toast } from './lib.js?v=6';
+import { initNav, me } from './nav.js?v=6';
 
 initNav();
 const q = new URLSearchParams(location.search);
@@ -60,6 +60,25 @@ function render() {
   $('#signout').addEventListener('click', async () => { await api('/api/account/logout', { method: 'POST' }); location.href = '/'; });
 
   loadProjects();
+  loadLoyalty();
+}
+
+async function loadLoyalty() {
+  const box = $('#loyalty-box');
+  if (!box) return;
+  try {
+    const { loyalty } = await api('/api/account/loyalty');
+    if (!loyalty) return;
+    const lock = loyalty.activeLock;
+    const msg = lock
+      ? `Active loyalty rate lock: ${lock.discountPercent}% off (${lock.remaining} project${lock.remaining === 1 ? '' : 's'} left until ${new Date(lock.expiresAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}).`
+      : `Loyalty card: ${loyalty.punches} of ${loyalty.bookingsRequired} paid sessions toward your next 25% rate lock.`;
+    box.replaceChildren(
+      el('span', {}, msg),
+      loyalty.cardUrl ? el('a', { class: 'btn btn-sm', href: loyalty.cardUrl }, 'View punch card') : null
+    );
+    box.hidden = false;
+  } catch { /* non-critical */ }
 }
 
 async function loadProjects() {

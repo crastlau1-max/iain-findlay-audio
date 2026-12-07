@@ -1,7 +1,7 @@
 // Client project page: thread, proposal, payment, delivery approval, revisions and review.
 // Opens by project id for a signed in client, or by the private token link from older emails.
-import { $, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=5';
-import { initNav, me } from './nav.js?v=5';
+import { $, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=6';
+import { initNav, me } from './nav.js?v=6';
 
 initNav();
 
@@ -139,12 +139,19 @@ function proposalCard(p, mode) {
   return el('section', { class: 'pj-panel' }, el('div', { class: 'ph' }, mode === 'open' ? 'Proposal' : 'Your booking'), body);
 }
 
+const AUDIO_EXT = /\.(wav|mp3|m4a|aac|flac|ogg|aif|aiff)$/i;
 function filesCard() {
   const when2 = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  const list = el('ul', { class: 'file-list', style: 'margin:0' }, (data.files || []).map(f => el('li', {},
-    el('a', { class: 'fn', href: `/api/projects/${token}/files/${f.id}`, download: f.name }, f.name),
-    el('span', { class: 'fs' }, bytes(f.size)),
-    el('span', { class: 'file-meta' }, `${f.from === 'client' ? 'You' : 'Iain'} · ${when2(f.at)}`))));
+  const list = el('ul', { class: 'file-list', style: 'margin:0' }, (data.files || []).map(f => {
+    const url = `/api/projects/${token}/files/${f.id}`;
+    const isAudio = AUDIO_EXT.test(f.name);
+    return el('li', { class: isAudio ? 'has-audio' : '' },
+      el('div', { class: 'file-row-top' },
+        el('a', { class: 'fn', href: url, download: f.name }, f.name),
+        el('span', { class: 'fs' }, bytes(f.size)),
+        el('span', { class: 'file-meta' }, `${f.from === 'client' ? 'You' : 'Iain'} · ${when2(f.at)}`)),
+      isAudio ? el('audio', { class: 'file-audio', controls: true, preload: 'none', src: `${url}?inline=1` }) : null);
+  }));
   const body = el('div', { class: 'pb' }, data.files?.length ? list : el('p', { class: 'label', style: 'margin:0 0 12px' }, 'No files yet.'));
   if (data.status !== 'cancelled') {
     const drop = dropZone();
@@ -203,9 +210,15 @@ function render() {
 }
 
 async function load(quiet) {
+  if (quiet) {
+    const active = document.activeElement;
+    if (active && active.closest('textarea, input')) return;
+    if ([...document.querySelectorAll('audio')].some(a => !a.paused)) return;
+  }
   try {
     const next = await api(`/api/projects/${encodeURIComponent(token)}`);
-    if (!quiet || next.messages.length !== lastCount || next.status !== data?.status) { data = next; render(); }
+    const changed = !quiet || next.messages.length !== lastCount || next.status !== data?.status || (next.files?.length || 0) !== (data?.files?.length || 0);
+    if (changed) { data = next; render(); }
   } catch {
     if (!quiet) root.replaceChildren(el('div', {}, el('h1', { class: 'display', style: 'font-size:48px' }, 'Project not found'),
       signedIn ? el('a', { class: 'btn', href: '/account' }, 'Your projects') : el('a', { class: 'btn btn-primary', href: `/signin?next=${encodeURIComponent(location.pathname)}` }, 'Sign in')));

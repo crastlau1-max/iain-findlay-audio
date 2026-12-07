@@ -16,8 +16,8 @@
   --accent-wash: rgba(224,83,61, 0.10);
   --text: #EDE9E2;
   --text-2: #B5B0A7;
-  --muted: #8A867E;
-  --dim: #5E5B56;
+  --muted: #938F87;
+  --dim: #77736C;
   --live: #F0454B;
   --ok: #7FC19A;
 
@@ -74,6 +74,8 @@ button { cursor: pointer; }
 
 .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 16px; z-index: 200; padding: 10px 16px; border-radius: var(--r-1); background: var(--accent-fill); color: #fff; font-weight: 600; font-size: 14px; }
+.skip-link:focus { top: 12px; }
 
 h1, h2, h3 { font-weight: 400; margin: 0; letter-spacing: -0.01em; }
 .display { font-family: var(--serif); font-weight: 400; line-height: 0.92; letter-spacing: -0.02em; }
@@ -947,3 +949,8 @@ body > main { flex: 1 0 auto; }
 .c-links a { color: var(--accent); }
 .c-list { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 14.5px; display: grid; gap: 6px; }
 @media (max-width: 520px) { .c-instructor { grid-template-columns: 1fr; } .c-sessions li { grid-template-columns: 1fr auto; } .c-sessions li .btn { grid-column: 1 / -1; } }
+
+.deck-transport { display: flex; align-items: center; gap: 4px; }
+.deck-icon.is-muted { color: var(--accent); }
+.course-band { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding: 28px 32px; border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--panel); }
+@media (max-width: 640px) { .course-band { padding: 22px 20px; } }

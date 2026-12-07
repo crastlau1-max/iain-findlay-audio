@@ -1,5 +1,5 @@
 // Seller side dashboard: overview, clients, sessions, rate locks, bookings, settings.
-import { $, $$, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=5';
+import { $, $$, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=6';
 
 const view = $('#view');
 let settingsCache = null;
@@ -74,6 +74,7 @@ function route() {
   if (name === 'bookings') return renderBookings();
   if (name === 'projects') return renderProjects();
   if (name === 'project') return renderProject(decodeURIComponent(arg || ''));
+  if (name === 'reviews') return renderReviews();
   if (name === 'settings') return renderSettings();
   return renderOverview();
 }
@@ -444,9 +445,54 @@ async function renderBookings() {
     panel(`All bookings (${bookings.length})`, bookings.length ? bookingsTable(bookings) : empty('No bookings yet.')));
 }
 
+// ---------- reviews ----------
+async function renderReviews() {
+  const { reviews } = await call('/reviews');
+  const addForm = el('form', { class: 'panel-b', style: 'display:grid;gap:12px' },
+    el('div', { class: 'settings-grid' },
+      field('Client name', el('input', { class: 'input', name: 'name', required: true, placeholder: 'Jordan Lee' }), 'field'),
+      field('Artist / project (optional)', el('input', { class: 'input', name: 'artist', placeholder: 'Artist name' }), 'field'),
+      field('Stars', el('select', { class: 'input', name: 'stars' }, [5, 4, 3, 2, 1].map(n => el('option', { value: String(n) }, `${'★'.repeat(n)} (${n})`))), 'field'),
+      field('Source', el('select', { class: 'input', name: 'source' },
+        [['soundbetter', 'SoundBetter'], ['site', 'Direct'], ['other', 'Other']].map(([v, l]) => el('option', { value: v }, l))), 'field'),
+      field('Date', el('input', { class: 'input', name: 'date', type: 'date', value: today() }), 'field')),
+    field('Review text', el('textarea', { class: 'input', name: 'text', rows: 3, required: true, placeholder: 'Paste or write the review...' }), 'field'),
+    el('div', {}, el('button', { class: 'btn btn-primary btn-sm', type: 'submit' }, 'Add review')));
+  addForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(addForm));
+    await call('/reviews', { method: 'POST', body });
+    toast('Review added'); renderReviews();
+  });
+
+  const rows = reviews.map(r => {
+    const replyInput = el('input', { class: 'input', value: r.reply || '', placeholder: 'Write a public reply...', style: 'min-width:200px;height:32px;font-size:13px' });
+    const saveReply = el('button', { class: 'mini-btn', type: 'button' }, 'Save reply');
+    saveReply.addEventListener('click', async () => { await call(`/reviews/${r.id}`, { method: 'PATCH', body: { reply: replyInput.value } }); toast('Reply saved'); renderReviews(); });
+    const toggle = el('button', { class: 'mini-btn', type: 'button' }, r.hidden ? 'Show' : 'Hide');
+    toggle.addEventListener('click', async () => { await call(`/reviews/${r.id}`, { method: 'PATCH', body: { hidden: !r.hidden } }); toast(r.hidden ? 'Review visible' : 'Review hidden'); renderReviews(); });
+    const del = el('button', { class: 'mini-btn danger', type: 'button' }, 'Delete');
+    armed(del, 'Confirm delete', async () => { await call(`/reviews/${r.id}`, { method: 'DELETE' }); toast('Review deleted'); renderReviews(); });
+    return [
+      fmtDate(r.createdAt),
+      el('div', {}, el('div', { class: 'strong' }, r.name), el('div', { class: 'muted', style: 'font-size:12.5px' }, `${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)} · ${r.source}`)),
+      el('div', { style: 'max-width:380px' }, el('div', { style: 'font-size:13.5px;white-space:pre-wrap' }, r.text), el('div', { style: 'display:flex;gap:6px;margin-top:8px' }, replyInput, saveReply)),
+      el('span', { class: `pill ${r.hidden ? 'dim' : 'green'}` }, r.hidden ? 'Hidden' : 'Public'),
+      el('div', { class: 'a-actions' }, toggle, del)
+    ];
+  });
+
+  view.replaceChildren(
+    el('div', { class: 'a-head' }, el('div', {}, el('h1', {}, 'Reviews'), el('div', { class: 'sub' }, 'Client reviews shown on /book. Add SoundBetter reviews or reply to completed projects.'))),
+    panel('Add external review', addForm),
+    panel(`All reviews (${reviews.length})`, reviews.length ? table(['Date', 'Client', 'Review & reply', 'Visibility', ''], rows) : empty('No reviews yet.'))
+  );
+}
+
 // ---------- settings ----------
 async function renderSettings() {
-  const s = settingsCache = await call('/settings');
+  const [s, creditStatus] = await Promise.all([call('/settings'), api('/api/credits/status').catch(() => null)]);
+  settingsCache = s;
   const rateField = (item, group) => field(`${item.name} (per ${item.unit})`,
     el('div', { class: 'money' }, el('span', {}, '$'), el('input', { class: 'input', name: `${group}.${item.id}`, inputmode: 'decimal', placeholder: 'Not set', value: Number.isInteger(item.rateCents) ? item.rateCents / 100 : '' })), 'field');
   const form = el('form', {},
@@ -476,7 +522,23 @@ async function renderSettings() {
     await call('/settings', { method: 'PUT', body });
     toast('Settings saved'); renderSettings();
   });
-  view.replaceChildren(el('div', { class: 'a-head' }, el('div', {}, el('h1', {}, 'Settings'), el('div', { class: 'sub' }, 'Rates and program rules. Changes go live on the site immediately.'))), form);
+
+  const syncBtn = el('button', { class: 'btn btn-sm', type: 'button' }, 'Sync credits now');
+  syncBtn.addEventListener('click', async () => {
+    syncBtn.disabled = true; syncBtn.textContent = 'Syncing...';
+    try {
+      const r = await api('/api/credits/sync', { method: 'POST' });
+      toast(r.message || `Synced ${r.count || ''} credits.`);
+      renderSettings();
+    } catch (err) { toast(err.message); syncBtn.disabled = false; syncBtn.textContent = 'Sync credits now'; }
+  });
+  const syncPanel = panel('Credits catalog', el('div', { class: 'panel-b', style: 'display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap' },
+    el('div', {},
+      el('div', { class: 'strong' }, creditStatus ? `${creditStatus.totalCount || 0} credits (${creditStatus.mode || 'snapshot'})` : 'Catalog status unavailable'),
+      el('div', { class: 'muted', style: 'font-size:13px;margin-top:4px' }, creditStatus?.syncedAt ? `Last updated ${fmtDate(creditStatus.syncedAt)}` : 'Using local snapshot unless MUSO_API_KEY is set.')),
+    syncBtn));
+
+  view.replaceChildren(el('div', { class: 'a-head' }, el('div', {}, el('h1', {}, 'Settings'), el('div', { class: 'sub' }, 'Rates and program rules. Changes go live on the site immediately.'))), form, syncPanel);
 }
 
 // ---------- start ----------
@@ -493,12 +555,19 @@ async function start() {
 }
 start();
 
-// Files on a project: download what the client sent, upload mixes and deliveries.
+const AUDIO_EXT = /\.(wav|mp3|m4a|aac|flac|ogg|aif|aiff)$/i;
+// Files on a project: download or audition what the client sent, upload mixes and deliveries.
 function filesPanel(p) {
-  const list = el('ul', { class: 'file-list', style: 'margin:0' }, (p.files || []).map(f => el('li', {},
-    el('a', { class: 'fn', href: `/api/admin/projects/${p.id}/files/${f.id}`, download: f.name }, f.name),
-    el('span', { class: 'fs' }, bytes(f.size)),
-    el('span', { class: 'file-meta' }, f.from === 'client' ? 'Client' : 'You'))));
+  const list = el('ul', { class: 'file-list', style: 'margin:0' }, (p.files || []).map(f => {
+    const url = `/api/admin/projects/${p.id}/files/${f.id}`;
+    const isAudio = AUDIO_EXT.test(f.name);
+    return el('li', { class: isAudio ? 'has-audio' : '' },
+      el('div', { class: 'file-row-top' },
+        el('a', { class: 'fn', href: url, download: f.name }, f.name),
+        el('span', { class: 'fs' }, bytes(f.size)),
+        el('span', { class: 'file-meta' }, f.from === 'client' ? 'Client' : 'You')),
+      isAudio ? el('audio', { class: 'file-audio', controls: true, preload: 'none', src: `${url}?inline=1` }) : null);
+  }));
   const drop = dropZone({ label: 'Drop mixes or deliveries, or browse' });
   const send = el('button', { class: 'mini-btn gold', type: 'button' }, 'Upload to client');
   send.addEventListener('click', async () => {
@@ -507,7 +576,7 @@ function filesPanel(p) {
     send.disabled = true;
     for (const [i, f] of picked.entries()) {
       send.textContent = `Uploading ${i + 1} of ${picked.length}`;
-      try { await uploadFile(`/api/admin/projects/${p.id}/files`, f); } catch (e) { alert(`${f.name}: ${e.message}`); }
+      try { await uploadFile(`/api/admin/projects/${p.id}/files`, f); } catch (e) { toast(`${f.name}: ${e.message}`); }
     }
     renderProject(p.id);
   });

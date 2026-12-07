@@ -17,6 +17,31 @@ const PROFILE_ID = require('./config/studio.json').musoProfileId;
 const isProd = process.env.NODE_ENV === 'production';
 
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
+// Baseline security headers on every response.
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (isProd) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  next();
+});
+
+// Reject cross-site state-changing browser requests to /api (except Stripe webhooks and token-authenticated scripts).
+app.use('/api', (req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || req.path === '/stripe/webhook' || req.get('x-admin-token')) return next();
+  const origin = req.get('origin');
+  if (!origin) return next();
+  try {
+    const allowed = new URL(process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`).host;
+    if (new URL(origin).host !== allowed) return res.status(403).json({ error: 'Cross-site request rejected' });
+  } catch {
+    return res.status(403).json({ error: 'Invalid origin' });
+  }
+  next();
+});
 
 // Stripe needs the raw body to verify signatures, so this route comes before express.json().
 app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), (req, res) => {
@@ -57,7 +82,8 @@ app.get('/api/card/:token', (req, res) => {
   res.set('Cache-Control', 'no-store').json(card);
 });
 
-// ---------- site config ----------
+// ---------- health & site config ----------
+app.get('/healthz', (req, res) => res.json({ ok: true }));
 app.get('/api/config', (req, res) => res.json(booking.publicConfig()));
 
 // ---------- credits ----------
@@ -165,7 +191,7 @@ app.post('/api/booking/checkout', async (req, res) => {
     res.status(502).json({ error: 'Checkout could not be started. Please try again or book through SoundBetter.' });
   }
 });
-app.post('/api/booking/:id/balance', async (req, res) => {
+app.post('/api/booking/:id/balance', requireAdmin, async (req, res) => {
   try {
     const origin = process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`;
     const result = await booking.createBalanceCheckout(req.params.id, origin);
@@ -201,8 +227,20 @@ for (const page of ['signin', 'account']) app.get(`/${page}`, (req, res) => res.
 app.get('/admin', (req, res) => res.set('X-Robots-Tag', 'noindex').sendFile('admin.html', { root: PUBLIC }));
 app.get('/project/:token', (req, res) => res.set('X-Robots-Tag', 'noindex').set('Referrer-Policy', 'no-referrer').sendFile('project.html', { root: PUBLIC }));
 app.get('/card/:token', (req, res) => res.set('X-Robots-Tag', 'noindex').sendFile('card.html', { root: PUBLIC }));
+app.get('/robots.txt', (req, res) => {
+  const base = (process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /account\nDisallow: /signin\nDisallow: /project/\nDisallow: /card/\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`);
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const base = (process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+  const urls = ['/', '/credits', '/book', '/book/request', '/course', '/live', '/terms'];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${base}${u}</loc></url>`).join('\n')}\n</urlset>\n`;
+  res.type('application/xml').send(xml);
+});
+
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
-app.use((req, res) => res.status(404).sendFile('index.html', { root: PUBLIC }));
+app.use((req, res) => res.status(404).sendFile('404.html', { root: PUBLIC }));
 
 app.listen(PORT, () => {
   console.log(`Iain Findlay site running on http://localhost:${PORT}`);

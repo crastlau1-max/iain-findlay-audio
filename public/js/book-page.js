@@ -1,7 +1,7 @@
 // Booking profile: tabs for overview, services, samples, reviews and FAQ, with a quote card.
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=5';
-import * as player from './player.js?v=5';
-import { initNav } from './nav.js?v=5';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=6';
+import * as player from './player.js?v=6';
+import { initNav } from './nav.js?v=6';
 
 initNav();
 
@@ -51,14 +51,15 @@ const facts = [
 ].filter(([, v]) => v);
 $('#pf-facts').replaceChildren(...facts.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
 
-function playable(c, cls) {
+function playable(c, cls, queue) {
   const b = el('button', { class: cls, type: 'button', 'aria-label': `Play ${c.title} by ${c.artist}`, dataset: { id: c.id } },
     artwork(c.artworkUrl, ''), badges(c, { max: 1 }),
     el('span', { class: 'cv-meta' }, el('span', { class: 't' }, c.title.replace(/\s*\((feat|with)\.?[^)]*\)/i, '')), el('span', { class: 'a' }, c.artist)));
-  b.addEventListener('click', () => player.play(c));
+  b.addEventListener('click', () => player.play(c, queue));
   return b;
 }
-$('#pf-selected').replaceChildren(...hl.credits.slice(0, 8).map(c => playable(c, 'pf-cover-tile')));
+const selectedCredits = hl.credits.slice(0, 8);
+$('#pf-selected').replaceChildren(...selectedCredits.map(c => playable(c, 'pf-cover-tile', selectedCredits)));
 
 // ---------- services ----------
 const svcCard = s => el('article', { class: 'pf-svc' },
@@ -73,14 +74,15 @@ $('#pf-services').replaceChildren(...cfg.services.map(svcCard),
     el('ul', {}, cfg.addOns.map(addonRow))) : null);
 
 // ---------- samples ----------
+const sampleCredits = top.credits.slice(0, 12);
 function sampleRow(c) {
   const btn = el('button', { class: 'play-btn', type: 'button', 'aria-label': `Play ${c.title}`, html: icons.play });
   const li = el('li', { class: 'pf-sample', dataset: { id: c.id } }, artwork(c.artworkUrl, ''),
     el('div', { class: 'txt' }, el('div', { class: 't' }, c.title), el('div', { class: 'a' }, `${c.artist} · ${c.role}`)), btn);
-  li.addEventListener('click', () => player.play(c));
+  li.addEventListener('click', () => player.play(c, sampleCredits));
   return li;
 }
-$('#pf-samples').replaceChildren(...top.credits.slice(0, 12).map(sampleRow));
+$('#pf-samples').replaceChildren(...sampleCredits.map(sampleRow));
 player.onChange(({ id, playing }) => {
   $$('.pf-sample').forEach(r => { const on = playing && r.dataset.id === id; r.classList.toggle('is-playing', on); r.querySelector('.play-btn').innerHTML = on ? icons.pause : icons.play; });
   $$('.pf-cover-tile').forEach(t => t.classList.toggle('is-playing', playing && t.dataset.id === id));

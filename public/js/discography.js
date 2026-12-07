@@ -1,6 +1,6 @@
 // Discography console: role tabs, live search, sort, click to audition.
-import { $, $$, el, api, icons, artwork, badges, formatDate } from './lib.js?v=5';
-import * as player from './player.js?v=5';
+import { $, $$, el, api, icons, artwork, badges, formatDate } from './lib.js?v=6';
+import * as player from './player.js?v=6';
 
 const TABS = [
   ['all', 'All'],
@@ -96,12 +96,13 @@ export function mountConsole(root, { bounded = true, pageSize = null, perPage = 
       el('button', { class: 'btn btn-sm', type: 'button', disabled: state.page >= pages - 1, onclick: () => go(1) }, 'Next'));
   }
 
+  const visibleQueue = () => $$('.row', list).map(r => r._credit).filter(Boolean);
   list.addEventListener('click', e => {
     const row = e.target.closest('.row');
-    if (row && row._credit) player.play(row._credit);
+    if (row && row._credit) player.play(row._credit, visibleQueue());
   });
   list.addEventListener('keydown', e => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('row')) { e.preventDefault(); player.play(e.target._credit); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('row')) { e.preventDefault(); player.play(e.target._credit, visibleQueue()); }
   });
   player.onChange(({ id, playing }) => {
     $$('.row', list).forEach(r => {

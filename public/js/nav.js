@@ -1,5 +1,5 @@
 // Navbar: live status pill (fixed slot, never shifts) and mobile menu.
-import { $, api } from './lib.js?v=5';
+import { $, api } from './lib.js?v=6';
 
 const subscribers = new Set();
 let last = null;
@@ -65,9 +65,29 @@ function attachCounters(root = document) {
   });
 }
 
+function bindTablists() {
+  document.querySelectorAll('[role="tablist"]').forEach(list => {
+    list.addEventListener('keydown', e => {
+      const tabs = [...list.querySelectorAll('[role="tab"]:not([hidden])')];
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx < 0) return;
+      let next = idx;
+      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      tabs[next].focus();
+      tabs[next].click();
+    });
+  });
+}
+
 export function initNav() {
   me().then(accountLinks);
   attachCounters();
+  bindTablists();
   new MutationObserver(() => attachCounters()).observe(document.body, { childList: true, subtree: true });
   const btn = $('#menu-btn');
   const menu = $('#mobile-menu');
@@ -77,6 +97,11 @@ export function initNav() {
       btn.setAttribute('aria-expanded', String(open));
     });
     menu.addEventListener('click', e => { if (e.target.closest('a')) { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menu.classList.contains('open')) {
+        menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.focus();
+      }
+    });
   }
   refreshStatus();
   setInterval(refreshStatus, 60000);

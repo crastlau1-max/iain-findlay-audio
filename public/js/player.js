@@ -1,9 +1,9 @@
 // Persistent transport deck: one <audio>, Web Audio stereo metering at display rate,
 // transform-only animation (scaleX / translateX) so nothing triggers layout.
-import { $, el, icons, artwork, toast } from './lib.js?v=5';
+import { $, el, icons, artwork, toast } from './lib.js?v=6';
 
 const listeners = new Set();
-const state = { credit: null, playing: false, ctx: null, analysers: null, connected: false, raf: 0, levels: [0, 0], peaks: [0, 0], peakHold: [0, 0], dragging: false };
+const state = { credit: null, queue: [], playing: false, ctx: null, analysers: null, connected: false, raf: 0, levels: [0, 0], peaks: [0, 0], peakHold: [0, 0], dragging: false };
 
 const audio = new Audio();
 audio.preload = 'none';
@@ -16,7 +16,11 @@ function build() {
   deck.innerHTML = `
     <div class="wrap deck-inner">
       <div class="deck-track"><div class="art-slot"></div><div style="min-width:0"><div class="t"></div><div class="a"></div></div></div>
-      <button class="deck-play" type="button" aria-label="Play">${icons.play}</button>
+      <div class="deck-transport">
+        <button class="deck-icon deck-prev" type="button" aria-label="Previous track" hidden><svg class="icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 3.5h1.6v9H3.5zm3 4.5l6.5-4.3v8.6z"/></svg></button>
+        <button class="deck-play" type="button" aria-label="Play">${icons.play}</button>
+        <button class="deck-icon deck-next" type="button" aria-label="Next track" hidden><svg class="icon" viewBox="0 0 16 16" fill="currentColor"><path d="M10.9 3.5h1.6v9h-1.6zm-7.9.2L9.5 8 3 12.3z"/></svg></button>
+      </div>
       <div class="scrub">
         <span class="cur">0:00</span>
         <div class="scrub-bar" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" tabindex="0">
@@ -29,6 +33,7 @@ function build() {
         <div class="vu-ch"><span>R</span><div class="vu-meter"><div class="vu-level"></div><div class="vu-peak"></div></div></div>
       </div>
       <div class="deck-actions">
+        <button class="deck-icon mute" type="button" aria-label="Mute" aria-pressed="false"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2.8L9 3v10L5.3 10H2.5z"/><path class="vol-waves" d="M11.5 5.8a3.2 3.2 0 010 4.4M13.3 4a5.6 5.6 0 010 8"/></svg></button>
         <a class="deck-icon open-link" target="_blank" rel="noopener" aria-label="Open this record">${icons.out}</a>
         <button class="deck-icon close" type="button" aria-label="Close player">${icons.close}</button>
       </div>
@@ -36,13 +41,47 @@ function build() {
   document.body.append(deck);
   refs = {
     art: $('.art-slot', deck), t: $('.t', deck), a: $('.a', deck), play: $('.deck-play', deck),
+    prev: $('.deck-prev', deck), next: $('.deck-next', deck),
     cur: $('.cur', deck), dur: $('.dur', deck), bar: $('.scrub-bar', deck), fill: $('.fill', deck), head: $('.head', deck),
     levels: [...deck.querySelectorAll('.vu-level')], peaks: [...deck.querySelectorAll('.vu-peak')], meters: [...deck.querySelectorAll('.vu-meter')],
-    link: $('.open-link', deck), close: $('.close', deck)
+    mute: $('.mute', deck), link: $('.open-link', deck), close: $('.close', deck)
   };
   refs.play.addEventListener('click', () => toggle());
+  refs.prev.addEventListener('click', () => stepQueue(-1));
+  refs.next.addEventListener('click', () => stepQueue(1));
+  refs.mute.addEventListener('click', () => toggleMute());
   refs.close.addEventListener('click', close);
   bindScrub();
+}
+
+function updateQueueNav() {
+  if (!refs?.prev) return;
+  const has = state.queue.length > 1;
+  refs.prev.hidden = !has;
+  refs.next.hidden = !has;
+}
+
+export function stepQueue(delta) {
+  if (state.queue.length < 2 || !state.credit) return;
+  const idx = state.queue.findIndex(c => c.id === state.credit.id);
+  const start = idx < 0 ? 0 : idx;
+  for (let k = 1; k <= state.queue.length; k++) {
+    const cand = state.queue[(start + delta * k + state.queue.length * k) % state.queue.length];
+    if (cand && cand.id !== state.credit.id && (cand.hasPreview || k === state.queue.length)) {
+      play(cand, state.queue);
+      return;
+    }
+  }
+}
+
+function toggleMute() {
+  audio.muted = !audio.muted;
+  if (!refs?.mute) return;
+  refs.mute.setAttribute('aria-pressed', String(audio.muted));
+  refs.mute.setAttribute('aria-label', audio.muted ? 'Unmute' : 'Mute');
+  refs.mute.classList.toggle('is-muted', audio.muted);
+  const waves = refs.mute.querySelector('.vol-waves');
+  if (waves) waves.style.opacity = audio.muted ? '0.2' : '1';
 }
 
 function fmt(s) {
@@ -157,8 +196,10 @@ export function waveform(buf) {
 
 export const current = () => ({ id: state.credit?.id || null, playing: state.playing });
 
-export async function play(credit) {
+export async function play(credit, queue) {
   if (!deck) build();
+  if (Array.isArray(queue) && queue.length) state.queue = queue;
+  updateQueueNav();
   if (state.credit && state.credit.id === credit.id) return toggle();
   state.credit = credit;
   setUI(credit);
@@ -206,13 +247,20 @@ export function close() {
 
 audio.addEventListener('play', () => { state.playing = true; refs.play.innerHTML = icons.pause; refs.play.setAttribute('aria-label', 'Pause'); loop(); emit(); });
 audio.addEventListener('pause', () => { state.playing = false; refs.play.innerHTML = icons.play; refs.play.setAttribute('aria-label', 'Play'); emit(); });
-audio.addEventListener('ended', () => { state.playing = false; refs.play.innerHTML = icons.play; emit(); });
+audio.addEventListener('ended', () => {
+  state.playing = false; refs.play.innerHTML = icons.play; emit();
+  if (state.queue.length > 1) stepQueue(1);
+});
 audio.addEventListener('loadedmetadata', () => { refs.dur.textContent = fmt(audio.duration); refs.bar.setAttribute('aria-valuemax', Math.round(audio.duration)); });
 audio.addEventListener('timeupdate', () => refs.bar.setAttribute('aria-valuenow', Math.round(audio.currentTime)));
 audio.addEventListener('error', () => { if (audio.getAttribute('src')) fail(); });
 
 document.addEventListener('keydown', e => {
-  if (e.code !== 'Space' || !state.credit) return;
+  if (!state.credit) return;
+  if (e.key === 'Escape') { close(); return; }
   if (e.target.closest('input, textarea, select, button, [role="slider"], dialog')) return;
-  e.preventDefault(); toggle();
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  else if (e.key === 'm' || e.key === 'M') { toggleMute(); }
+  else if (e.shiftKey && e.key === 'ArrowRight') { e.preventDefault(); stepQueue(1); }
+  else if (e.shiftKey && e.key === 'ArrowLeft') { e.preventDefault(); stepQueue(-1); }
 });
