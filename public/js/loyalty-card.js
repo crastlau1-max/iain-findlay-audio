@@ -1,6 +1,6 @@
 // Shared 3D loyalty punch card: tied to signed-in account, or one-shot canvas glass shatter demo.
-import { $, el, api } from './lib.js?v=25';
-import { me } from './nav.js?v=25';
+import { $, el, api } from './lib.js?v=26';
+import { me } from './nav.js?v=26';
 
 function runCanvasShatter(stage, card) {
   const rect = card.getBoundingClientRect();

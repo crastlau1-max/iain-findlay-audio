@@ -1,40 +1,21 @@
-// Booking profile: standardized services, add-ons, interactive quote builder, loyalty card, reviews and FAQ.
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=25';
-import * as player from './player.js?v=25';
-import { initNav } from './nav.js?v=25';
-import { mountLoyaltyCard } from './loyalty-card.js?v=25';
-import { registerCleanup } from './router.js?v=25';
+// Booking profile (unified single-view layout matching /course): services, add-ons, how it works, reviews, FAQ & quote builder.
+import { $, $$, el, api, icons, money } from './lib.js?v=26';
+import { initNav } from './nav.js?v=26';
+import { mountLoyaltyCard } from './loyalty-card.js?v=26';
+import { registerCleanup } from './router.js?v=26';
 
 initNav();
 
 export async function mount() {
-  const tabs = $$('.pf-tabs [role="tab"]');
-  if (!tabs.length) return;
+  if (!$('#pf-services')) return;
   const cleanups = [];
 
-  function show(name) {
-    if (!tabs.some(t => t.dataset.tab === name)) name = 'services';
-    tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
-    $$('.pf-panel').forEach(p => { p.hidden = p.dataset.panel !== name; });
-  }
-  const readTab = () => new URLSearchParams(location.search).get('tab') || location.hash.slice(1);
-  tabs.forEach(t => t.addEventListener('click', () => {
-    const url = t.dataset.tab === 'services' ? location.pathname : `${location.pathname}?tab=${encodeURIComponent(t.dataset.tab)}`;
-    history.replaceState(null, '', url);
-    show(t.dataset.tab);
-  }));
-  show(readTab());
-  const onHash = () => show(readTab());
-  addEventListener('hashchange', onHash);
-  cleanups.push(() => removeEventListener('hashchange', onHash));
-
-  const [cfg, stats, hl, rv] = await Promise.all([
+  const [cfg, stats, rv] = await Promise.all([
     api('/api/config'),
     api('/api/credits/stats'),
-    api('/api/credits/highlights?limit=8'),
     api('/api/reviews').catch(() => ({ count: 0, average: null, reviews: [] }))
   ]);
-  if (!$('#pf-services')) return () => cleanups.forEach(fn => fn());
+  if (!$('#pf-services')) return;
 
   $$('[data-soundbetter]').forEach(a => { a.href = cfg.soundbetterUrl; });
   const L = cfg.loyalty || {};
@@ -50,30 +31,7 @@ export async function mount() {
     stats.certifiedUnits ? el('span', {}, `${Math.round(stats.certifiedUnits / 1e6)}M RIAA certified units`) : null,
     el('span', {}, 'Replies within 24h')
   ].filter(Boolean));
-  $('#rev-count').textContent = rv.count ? String(rv.count) : '';
-
-  // ---------- overview ----------
-  const facts = [
-    ['Location', 'Los Angeles, CA'],
-    ['Services', cfg.services.map(s => s.name).join(', ')],
-    ['Add-ons', cfg.addOns.map(a => a.name).join(', ')],
-    ['Credits', `${stats.totalCount} (Muso.ai)`],
-    ['Artists', (cfg.featuredArtists || []).join(', ')],
-    ['Included', cfg.includedDeliverables.join(', ')],
-    ['Revisions', 'Two rounds per song'],
-    ['Payment', `Stripe. ${cfg.payment?.depositPercent || 50}% deposit or paid in full`]
-  ].filter(([, v]) => v);
-  $('#pf-facts').replaceChildren(...facts.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
-
-  function playable(c, cls, queue) {
-    const b = el('button', { class: cls, type: 'button', 'aria-label': `Play ${c.title} by ${c.artist}`, dataset: { id: c.id } },
-      artwork(c.artworkUrl, ''), badges(c, { max: 1 }),
-      el('span', { class: 'cv-meta' }, el('span', { class: 't' }, c.title.replace(/\s*\((feat|with)\.?[^)]*\)/i, '')), el('span', { class: 'a' }, c.artist)));
-    b.addEventListener('click', () => player.play(c, queue));
-    return b;
-  }
-  const selectedCredits = hl.credits.slice(0, 8);
-  $('#pf-selected').replaceChildren(...selectedCredits.map(c => playable(c, 'pf-cover-tile', selectedCredits)));
+  $('#rev-count').textContent = rv.count ? `(${rv.count})` : '';
 
   // ---------- interactive quote state ----------
   const qState = {
@@ -100,7 +58,7 @@ export async function mount() {
     syncQuoteUI();
   }
 
-  // ---------- services & add-ons ----------
+  // ---------- services, add-ons & how it works ----------
   const howItWorks = el('ol', { class: 'how-steps', 'aria-label': 'How booking works' }, [
     ['01', 'Send details', 'Share rough mixes, stems and references.'],
     ['02', 'Custom proposal', 'Clear pricing, turnaround and deliverables.'],
@@ -223,10 +181,6 @@ export async function mount() {
   }
   syncQuoteUI();
 
-  cleanups.push(player.onChange(({ id, playing }) => {
-    $$('.pf-cover-tile').forEach(t => t.classList.toggle('is-playing', playing && t.dataset.id === id));
-  }));
-
   // ---------- reviews ----------
   const fmtDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
   $('#pf-reviews').replaceChildren(rv.count
@@ -237,7 +191,7 @@ export async function mount() {
           r.services?.length ? el('div', { class: 'label' }, r.services.map(s => s[0].toUpperCase() + s.slice(1)).join(', ')) : null,
           el('p', {}, r.text),
           r.reply ? el('div', { class: 'rv-reply' }, el('strong', {}, 'Iain: '), r.reply) : null))))
-    : el('div', { class: 'pf-box pf-empty' }, el('p', {}, 'No direct reviews yet.'), el('a', { class: 'btn btn-sm', href: cfg.soundbetterUrl, target: '_blank', rel: 'noopener' }, 'Read reviews on SoundBetter')));
+    : el('div', { class: 'pf-box pf-empty' }, el('p', {}, 'Direct client reviews appear here as projects complete.'), el('a', { class: 'btn btn-sm', href: cfg.soundbetterUrl, target: '_blank', rel: 'noopener' }, 'Read verified reviews on SoundBetter')));
 
   // ---------- FAQ ----------
   const faq = [

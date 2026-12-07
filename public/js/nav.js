@@ -1,6 +1,6 @@
 // Navbar: live status pill (fixed slot, never shifts) and mobile menu.
-import { $, api } from './lib.js?v=25';
-import { initRouter } from './router.js?v=25';
+import { $, api } from './lib.js?v=26';
+import { initRouter } from './router.js?v=26';
 
 const subscribers = new Set();
 let last = null;
