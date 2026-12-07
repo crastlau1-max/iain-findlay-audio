@@ -117,3 +117,11 @@ table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
   .svc-edit-row, .svc-edit-row.no-turn, .addon-edit-row, .cs-row, .day-edit-row, .faq-edit-row { grid-template-columns: 1fr; }
   .signup-row { flex-direction: column; }
 }
+@media (max-width: 640px) {
+  .admin-tabs-mobile { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .admin-tabs-mobile::-webkit-scrollbar { display: none; }
+  .admin-tabs-mobile a { min-height: 44px; display: inline-flex; align-items: center; }
+  .panel { overflow-x: auto; }
+  .a-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .media-card { flex-direction: column; align-items: flex-start; }
+}
