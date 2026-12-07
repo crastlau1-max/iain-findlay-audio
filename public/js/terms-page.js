@@ -1,7 +1,7 @@
 // Dynamic hydration for /terms: loyalty rules, live rates, deliverables, stem checklist, and links.
-import { $, $$, el, api, money } from './lib.js?v=28';
-import { initNav } from './nav.js?v=28';
-import { registerCleanup } from './router.js?v=28';
+import { $, $$, el, api, money } from './lib.js?v=29';
+import { initNav } from './nav.js?v=29';
+import { registerCleanup } from './router.js?v=29';
 
 initNav();
 

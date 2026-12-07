@@ -1,7 +1,7 @@
 // Recording course page (unified single-view layout). Everything comes from config/studio.json → course.
-import { $, el, api, money } from './lib.js?v=28';
-import { initNav } from './nav.js?v=28';
-import { registerCleanup } from './router.js?v=28';
+import { $, el, api, money } from './lib.js?v=29';
+import { initNav } from './nav.js?v=29';
+import { registerCleanup } from './router.js?v=29';
 
 initNav();
 
