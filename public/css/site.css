@@ -1023,6 +1023,7 @@ body > main { flex: 1 0 auto; }
 @media (max-width: 720px) { .how-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
 
 /* ---------- compact 3D punch card preview (/book sidebar) ---------- */
+.pc-stage { position: relative; }
 .punchcard-sm { padding: 14px 16px; border-radius: 8px; margin: 2px 0 4px; box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 22px 42px -20px rgba(0,0,0,.95), 0 0 0 1px rgba(0,0,0,.6); }
 .punchcard-sm .pc-title { font-size: 16px; }
 .punchcard-sm .pc-sub { font-size: 10px; margin-top: 2px; }
@@ -1030,6 +1031,23 @@ body > main { flex: 1 0 auto; }
 .punchcard-sm .punches { gap: 7px; }
 .punchcard-sm .punch { font-size: 9px; }
 .punchcard-sm .pc-bottom { font-size: 10.5px; }
+.punchcard.is-unlocked { border-color: rgba(224,83,61,.78); box-shadow: 0 1px 0 rgba(255,255,255,.12) inset, 0 0 32px -10px rgba(224,83,61,.55), 0 22px 42px -20px rgba(0,0,0,.95); }
+.punchcard.is-shattering { opacity: 0; transition: opacity .12s ease; }
+.punchcard.is-resetting { animation: pcResetIn .38s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes pcResetIn { from { opacity: 0; transform: perspective(1400px) rotateX(6deg) rotateY(-9deg) scale(.96); } to { opacity: 1; transform: perspective(1400px) rotateX(4deg) rotateY(-7deg) scale(1); } }
+.punch.punch-pop { animation: punchPop .26s cubic-bezier(.22, 1, .36, 1); }
+@keyframes punchPop { 0% { transform: scale(.78); } 65% { transform: scale(1.1); } 100% { transform: scale(1); } }
+.pc-shards { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.pc-shard {
+  position: absolute; inset: 0; border-radius: 8px;
+  background: radial-gradient(120% 90% at 0% 0%, rgba(224,83,61,.26), transparent 60%), linear-gradient(145deg, #1a171e, #0d0d11 65%, #16121b);
+  box-shadow: inset 0 0 0 1px rgba(224,83,61,.55);
+  animation: pcShardOut .66s cubic-bezier(.2, .75, .25, 1) forwards;
+}
+@keyframes pcShardOut {
+  0% { opacity: 1; transform: perspective(1400px) rotateX(4deg) rotateY(-7deg) translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: perspective(1400px) translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(.84); }
+}
 
 /* ---------- loading skeletons ---------- */
 .skel-list { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }

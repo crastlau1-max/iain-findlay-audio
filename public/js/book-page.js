@@ -1,7 +1,7 @@
 // Booking profile: standardized services, add-ons, interactive quote builder, samples, reviews and FAQ.
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=16';
-import * as player from './player.js?v=16';
-import { initNav } from './nav.js?v=16';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=17';
+import * as player from './player.js?v=17';
+import { initNav, me } from './nav.js?v=17';
 
 initNav();
 
@@ -253,3 +253,127 @@ const faq = [
 ];
 $('#pf-faq').replaceChildren(...faq.map(([q, a]) => el('details', {}, el('summary', {}, q), el('div', { class: 'ans' }, a))),
   el('p', { class: 'pf-more' }, el('a', { href: '/terms' }, 'Booking terms')));
+
+// ---------- loyalty card (tied to signed-in account, or animated demo with shatter & reset) ----------
+(async function initLoyaltyCard() {
+  const stage = $('#loy-stage');
+  const card = $('#loy-card');
+  const grid = $('#loy-punches');
+  const prog = $('#loy-progress');
+  const tag = $('#loy-tag');
+  const sub = $('#loy-sub');
+  const copy = $('#loy-copy');
+  if (!stage || !card || !grid) return;
+
+  const user = await me();
+  let real = null;
+  if (user) {
+    try {
+      const r = await api('/api/account/loyalty');
+      if (r.loyalty) real = r.loyalty;
+    } catch { /* fall back to demo */ }
+  }
+
+  const total = Math.max(2, (real?.bookingsRequired || L.bookingsRequired || 10));
+  const pct = real?.discountPercent || L.discountPercent || 25;
+  const cols = Math.min(5, Math.ceil(total / Math.ceil(total / 5)));
+  grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+  function buildSlots(filled, rewardLit) {
+    grid.replaceChildren(...Array.from({ length: total }, (_, i) => {
+      const isLast = i === total - 1;
+      const isOn = !isLast && i < filled;
+      const cls = `punch${isOn ? ' on' : ''}${isLast ? ' reward' : ''}${isLast && rewardLit ? ' lit' : ''}`;
+      return el('span', { class: cls }, isLast ? '★' : String(i + 1));
+    }));
+  }
+
+  if (real) {
+    const active = real.activeLock;
+    const filled = active ? total : real.punches;
+    buildSlots(filled, Boolean(active));
+    card.classList.toggle('is-unlocked', Boolean(active));
+    if (tag) tag.textContent = active ? 'Active' : 'Your card';
+    if (sub) sub.textContent = user.name || user.email;
+    if (prog) prog.replaceChildren(el('strong', {}, active ? `${active.remaining} left` : `${real.punches} of ${total}`), active ? ` · ${pct}% off` : ' sessions');
+    if (copy) {
+      const msg = active
+        ? `Your ${pct}% loyalty rate lock is active (${active.remaining} project${active.remaining === 1 ? '' : 's'} remaining). `
+        : `${real.punches} of ${total} paid sessions toward your next ${pct}% rate lock. `;
+      copy.replaceChildren(msg, real.cardUrl ? el('a', { href: real.cardUrl }, 'View full card') : el('a', { href: '/terms#loyalty' }, 'Terms'));
+    }
+    return;
+  }
+
+  // Demo mode: start unused, punch 1..N, light final slot when activated, shatter, reset to unused.
+  buildSlots(0, false);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const SHARDS = [
+    { clip: 'polygon(0 0, 52% 0, 40% 48%, 0 38%)', tx: '-26px', ty: '-22px', rot: '-16deg' },
+    { clip: 'polygon(52% 0, 100% 0, 100% 42%, 40% 48%)', tx: '28px', ty: '-20px', rot: '14deg' },
+    { clip: 'polygon(0 38%, 40% 48%, 28% 100%, 0 100%)', tx: '-30px', ty: '24px', rot: '-18deg' },
+    { clip: 'polygon(40% 48%, 74% 44%, 64% 100%, 28% 100%)', tx: '-4px', ty: '32px', rot: '9deg' },
+    { clip: 'polygon(74% 44%, 100% 42%, 100% 100%, 64% 100%)', tx: '30px', ty: '22px', rot: '19deg' },
+    { clip: 'polygon(30% 16%, 68% 20%, 58% 64%, 26% 58%)', tx: '6px', ty: '-28px', rot: '-11deg' }
+  ];
+
+  let hovered = false;
+  stage.addEventListener('mouseenter', () => { hovered = true; });
+  stage.addEventListener('mouseleave', () => { hovered = false; });
+
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function waitUnpaused(ms) {
+    await wait(ms);
+    while (document.hidden || hovered) await wait(250);
+  }
+
+  function shatter() {
+    card.classList.add('is-shattering');
+    const wrap = el('div', { class: 'pc-shards', 'aria-hidden': 'true' }, SHARDS.map(s => {
+      const sh = el('div', { class: 'pc-shard' });
+      sh.style.clipPath = s.clip;
+      sh.style.setProperty('--tx', s.tx);
+      sh.style.setProperty('--ty', s.ty);
+      sh.style.setProperty('--rot', s.rot);
+      return sh;
+    }));
+    stage.append(wrap);
+    setTimeout(() => wrap.remove(), 750);
+  }
+
+  (async function loop() {
+    while (true) {
+      // Unused card
+      card.classList.remove('is-unlocked', 'is-shattering');
+      buildSlots(0, false);
+      if (prog) prog.replaceChildren(el('strong', {}, `0 of ${total}`));
+      await waitUnpaused(900);
+
+      // Punch 1 through N-1
+      const slots = [...grid.children];
+      for (let i = 0; i < total - 1; i++) {
+        slots[i].classList.add('on', 'punch-pop');
+        if (prog) prog.replaceChildren(el('strong', {}, `${i + 1} of ${total}`));
+        await waitUnpaused(270);
+      }
+
+      // Final punch activates the glowing reward slot
+      const last = slots[total - 1];
+      last.classList.add('lit', 'punch-pop');
+      card.classList.add('is-unlocked');
+      if (prog) prog.replaceChildren(el('strong', {}, `${total} of ${total}`), ` · ${pct}% unlocked`);
+      await waitUnpaused(1700);
+
+      // Shatter and reset to fresh unused card
+      shatter();
+      await wait(700);
+      card.classList.remove('is-shattering', 'is-unlocked');
+      buildSlots(0, false);
+      if (prog) prog.replaceChildren(el('strong', {}, `0 of ${total}`));
+      card.classList.add('is-resetting');
+      await wait(420);
+      card.classList.remove('is-resetting');
+    }
+  })();
+})();

@@ -13,8 +13,8 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=16">
-  <link rel="stylesheet" href="/css/site.css?v=16">
+  <link rel="stylesheet" href="/css/fonts.css?v=17">
+  <link rel="stylesheet" href="/css/site.css?v=17">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -91,22 +91,27 @@
         <p class="quote-fine">No charge until you accept a proposal · 2 revision rounds included</p>
       </div>
       <div id="loyalty" class="quote-card quote-card-sm">
-        <h2 class="h3">Loyalty</h2>
-        <div class="punchcard punchcard-sm" aria-hidden="true">
-          <div class="pc-top">
-            <div><div class="pc-title">Studio Card</div><div class="pc-sub">Direct bookings</div></div>
-            <div class="pc-mark"><span data-loy="discountPercent">25</span>% OFF</div>
-          </div>
-          <div class="punches">
-            <span class="punch on">1</span><span class="punch on">2</span><span class="punch on">3</span><span class="punch">4</span><span class="punch">5</span>
-            <span class="punch">6</span><span class="punch">7</span><span class="punch">8</span><span class="punch">9</span><span class="punch reward lit">★</span>
-          </div>
-          <div class="pc-bottom">
-            <span><strong><span data-loy="bookingsRequired">10</span> sessions</strong></span>
-            <span><span data-loy="projectLimit">3</span> projects · <span data-loy="windowDays">30</span>d</span>
+        <div class="qb-head">
+          <h2 class="h3">Loyalty</h2>
+          <span id="loy-tag" class="qb-reply">Preview</span>
+        </div>
+        <div id="loy-stage" class="pc-stage">
+          <div id="loy-card" class="punchcard punchcard-sm" aria-hidden="true">
+            <div class="pc-top">
+              <div><div class="pc-title">Studio Card</div><div id="loy-sub" class="pc-sub">Direct bookings</div></div>
+              <div class="pc-mark"><span data-loy="discountPercent">25</span>% OFF</div>
+            </div>
+            <div id="loy-punches" class="punches">
+              <span class="punch">1</span><span class="punch">2</span><span class="punch">3</span><span class="punch">4</span><span class="punch">5</span>
+              <span class="punch">6</span><span class="punch">7</span><span class="punch">8</span><span class="punch">9</span><span class="punch reward">★</span>
+            </div>
+            <div class="pc-bottom">
+              <span id="loy-progress"><strong>0 of <span data-loy="bookingsRequired">10</span></strong></span>
+              <span><span data-loy="projectLimit">3</span> projects · <span data-loy="windowDays">30</span>d</span>
+            </div>
           </div>
         </div>
-        <p><span data-loy="discountPercent">25</span>% off up to <span data-loy="projectLimit">3</span> projects for <span data-loy="windowDays">30</span> days after <span data-loy="bookingsRequired">10</span> paid bookings. <a href="/terms#loyalty">Terms</a></p>
+        <p id="loy-copy"><span data-loy="discountPercent">25</span>% off up to <span data-loy="projectLimit">3</span> projects for <span data-loy="windowDays">30</span> days after <span data-loy="bookingsRequired">10</span> paid bookings. <a href="/terms#loyalty">Terms</a></p>
       </div>
       <p class="quote-alt"><a data-soundbetter href="https://soundbetter.com/profiles/57541-iain-findlay" target="_blank" rel="noopener">Also on SoundBetter</a></p>
     </aside>
@@ -129,6 +134,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/book-page.js?v=16"></script>
+<script type="module" src="/js/book-page.js?v=17"></script>
 </body>
 </html>

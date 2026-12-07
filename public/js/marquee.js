@@ -1,6 +1,6 @@
 // Continuous highlights marquee. JS driven so it can pause on hover and resume without a jump.
-import { el, artwork, badges, icons } from './lib.js?v=16';
-import * as player from './player.js?v=16';
+import { el, artwork, badges, icons } from './lib.js?v=17';
+import * as player from './player.js?v=17';
 
 export function mountMarquee(root, credits) {
   if (!credits.length) { root.closest('.marquee-band')?.remove(); return; }
