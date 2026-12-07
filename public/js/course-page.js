@@ -1,7 +1,7 @@
 // Recording course page (unified single-view layout). Everything comes from config/studio.json → course.
-import { $, el, api, money } from './lib.js?v=24';
-import { initNav } from './nav.js?v=24';
-import { registerCleanup } from './router.js?v=24';
+import { $, el, api, money } from './lib.js?v=25';
+import { initNav } from './nav.js?v=25';
+import { registerCleanup } from './router.js?v=25';
 
 initNav();
 
@@ -62,18 +62,16 @@ export async function mount() {
     $('#c-gear').replaceChildren(el('ul', { class: 'c-list' }, c.gear.map(g => el('li', {}, g))));
   }
 
-  // Instructor
+  // Compact instructor header inside sidebar above Details
   const portrait = el('img', { src: '/assets/iain-findlay-portrait.jpg', alt: 'Iain Findlay' });
-  const avatar = el('div', { class: 'pf-avatar c-avatar' }, portrait);
+  const avatar = el('div', { class: 'pf-avatar c-avatar-sm' }, portrait);
   portrait.addEventListener('error', () => { portrait.remove(); avatar.textContent = 'IF'; });
-  $('#c-instructor').replaceChildren(el('div', { class: 'c-instructor' },
+  $('#c-instructor').replaceChildren(
     avatar,
-    el('div', {},
-      el('h3', { class: 'pf-name', style: 'font-size:28px' }, 'Iain Findlay'),
-      el('div', { class: 'pf-sub' }, 'Recording, mixing and mastering engineer · Los Angeles'),
-      stats ? el('div', { class: 'pf-meta' }, el('span', {}, `${stats.totalCount} credits`), stats.certifiedUnits ? el('span', {}, `${Math.round(stats.certifiedUnits / 1e6)}M RIAA certified units`) : null) : null,
-      (cfg.featuredArtists || []).length ? el('p', { class: 'c-artists' }, cfg.featuredArtists.slice(0, 8).join(', ')) : null,
-      el('div', { class: 'c-links' }, el('a', { href: '/?credits=open#work' }, 'Credits'), el('a', { href: '/book' }, 'Booking profile')))));
+    el('div', { style: 'min-width:0' },
+      el('div', { class: 'c-inst-kicker' }, 'Instructor'),
+      el('div', { class: 'c-inst-name' }, 'Iain Findlay'),
+      el('div', { class: 'label' }, stats ? `${stats.totalCount} credits · Los Angeles` : 'Los Angeles, CA')));
 
   // FAQ
   $('#c-faq').replaceChildren(...(c.faq || []).map(f => el('details', {}, el('summary', {}, f.q), el('div', { class: 'ans' }, val(f.a)))));

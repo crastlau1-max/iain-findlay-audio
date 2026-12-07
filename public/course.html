@@ -13,8 +13,8 @@
   <meta name="theme-color" content="#09090C">
   <link rel="icon" href="/assets/vinyl.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-display-latin-800-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/fonts.css?v=24">
-  <link rel="stylesheet" href="/css/site.css?v=24">
+  <link rel="stylesheet" href="/css/fonts.css?v=25">
+  <link rel="stylesheet" href="/css/site.css?v=25">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -41,12 +41,11 @@
     </div>
   </section>
 
+  <div class="wrap"><hr class="c-rule"></div>
+
   <section class="wrap pf-grid" style="padding-top:24px">
     <div class="pf-main c-unified">
-      <div>
-        <h2 class="pf-h" style="margin-top:0">Three-day syllabus</h2>
-        <div id="c-days" class="c-days"></div>
-      </div>
+      <div id="c-days" class="c-days"></div>
 
       <div>
         <h2 class="pf-h">Upcoming dates</h2>
@@ -64,11 +63,6 @@
       </div>
 
       <div>
-        <h2 class="pf-h">Instructor</h2>
-        <div class="pf-box pf-box-pad"><div id="c-instructor"></div></div>
-      </div>
-
-      <div>
         <h2 class="pf-h">FAQ</h2>
         <div class="pf-box pf-box-pad"><div id="c-faq" class="pf-faq"></div></div>
       </div>
@@ -76,10 +70,14 @@
 
     <aside class="pf-side">
       <div class="quote-card">
+        <div id="c-instructor" class="c-inst-mini"></div>
+        <div class="c-side-sep"></div>
         <h2 class="h3">Details</h2>
         <ul class="sum-lines" id="c-details"></ul>
-        <div class="sum-total" style="padding-top:4px"><span>Price</span><span class="v" id="c-price">$1,500</span></div>
-        <div class="sum-due"><span>Per student</span></div>
+        <div class="c-price-row">
+          <div><div class="c-price-lbl">Price</div><div class="label">Per student</div></div>
+          <span class="c-price-val" id="c-price">$1,500</span>
+        </div>
         <a class="btn btn-primary" href="/book/request?course=1">Enroll</a>
       </div>
     </aside>
@@ -102,6 +100,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/course-page.js?v=24"></script>
+<script type="module" src="/js/course-page.js?v=25"></script>
 </body>
 </html>

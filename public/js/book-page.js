@@ -1,9 +1,9 @@
 // Booking profile: standardized services, add-ons, interactive quote builder, loyalty card, reviews and FAQ.
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=24';
-import * as player from './player.js?v=24';
-import { initNav } from './nav.js?v=24';
-import { mountLoyaltyCard } from './loyalty-card.js?v=24';
-import { registerCleanup } from './router.js?v=24';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=25';
+import * as player from './player.js?v=25';
+import { initNav } from './nav.js?v=25';
+import { mountLoyaltyCard } from './loyalty-card.js?v=25';
+import { registerCleanup } from './router.js?v=25';
 
 initNav();
 
