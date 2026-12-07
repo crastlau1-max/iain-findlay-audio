@@ -2,12 +2,12 @@
 const moved = { '#book': '/book', '#loyalty': '/book#loyalty', '#course': '/course', '#live': '/live' };
 if (moved[location.hash]) location.replace(moved[location.hash].replace(/(#.*)?$/, m => location.search + m));
 
-import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=26';
-import * as player from './player.js?v=26';
-import { initNav } from './nav.js?v=26';
-import { mountLoyaltyCard } from './loyalty-card.js?v=26';
-import { mountConsole } from './discography.js?v=26';
-import { registerCleanup } from './router.js?v=26';
+import { $, $$, el, api, icons, artwork, badges, money } from './lib.js?v=27';
+import * as player from './player.js?v=27';
+import { initNav } from './nav.js?v=27';
+import { mountLoyaltyCard } from './loyalty-card.js?v=27';
+import { mountConsole } from './discography.js?v=27';
+import { registerCleanup } from './router.js?v=27';
 
 initNav();
 const EQ_HTML = '<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>';

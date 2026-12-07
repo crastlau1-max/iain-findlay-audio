@@ -1,13 +1,13 @@
 // Persistent-audio client-side router for main public pages.
 // Keeps <header> and the <audio> transport deck mounted so playback never interrupts on navigation.
-import { $, $$ } from './lib.js?v=26';
+import { $, $$ } from './lib.js?v=27';
 
 const ROUTES = {
-  '/': './home.js?v=26',
-  '/credits': './credits-page.js?v=26',
-  '/book': './book-page.js?v=26',
-  '/course': './course-page.js?v=26',
-  '/live': './live-page.js?v=26',
+  '/': './home.js?v=27',
+  '/credits': './credits-page.js?v=27',
+  '/book': './book-page.js?v=27',
+  '/course': './course-page.js?v=27',
+  '/live': './live-page.js?v=27',
   '/terms': null
 };
 

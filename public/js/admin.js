@@ -1,5 +1,5 @@
 // Seller side dashboard: overview, clients, sessions, rate locks, bookings, settings.
-import { $, $$, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=26';
+import { $, $$, el, api, money, dropZone, uploadFile, bytes } from './lib.js?v=27';
 
 const view = $('#view');
 let settingsCache = null;
@@ -77,6 +77,7 @@ function route() {
   if (name === 'projects') return renderProjects();
   if (name === 'project') return renderProject(decodeURIComponent(arg || ''));
   if (name === 'reviews') return renderReviews();
+  if (name === 'course') return renderCourse();
   if (name === 'settings') return renderSettings();
   return renderOverview();
 }
@@ -501,16 +502,105 @@ async function renderReviews() {
   );
 }
 
+// ---------- course ----------
+async function renderCourse() {
+  const { course: c } = await call('/course');
+  const sessionsBox = el('div', { class: 'cs-list' });
+  const addSessionRow = (s = {}) => {
+    const row = el('div', { class: 'cs-row' },
+      field('Start date', el('input', { class: 'input', 'data-k': 'start', type: 'date', value: s.start || '' })),
+      field('End date', el('input', { class: 'input', 'data-k': 'end', type: 'date', value: s.end || '' })),
+      field('Spots left', el('input', { class: 'input', 'data-k': 'seatsLeft', type: 'number', min: 0, placeholder: 'Open', value: s.seatsLeft ?? '' })),
+      field('Note (optional)', el('input', { class: 'input', 'data-k': 'note', placeholder: 'e.g. Weekend cohort', value: s.note || '' })),
+      el('label', { class: 'cs-full' }, el('input', { type: 'checkbox', 'data-k': 'full', checked: Boolean(s.full) }), ' Full'),
+      el('button', { class: 'mini-btn danger', type: 'button', style: 'height:38px', title: 'Remove date', onclick: () => row.remove() }, '×'));
+    sessionsBox.append(row);
+  };
+  (c.sessions || []).forEach(addSessionRow);
+
+  const faqBox = el('div', { class: 'cs-list' });
+  const addFaqRow = (f = {}) => {
+    const row = el('div', { class: 'faq-edit-row' },
+      field('Question', el('input', { class: 'input', 'data-k': 'q', placeholder: 'Question...', value: f.q || '' })),
+      field('Answer (leave blank for "To be announced")', el('textarea', { class: 'input', 'data-k': 'a', rows: 2, placeholder: 'Answer...', value: f.a || '' })),
+      el('button', { class: 'mini-btn danger', type: 'button', style: 'height:38px', title: 'Remove FAQ', onclick: () => row.remove() }, '×'));
+    faqBox.append(row);
+  };
+  (c.faq || []).forEach(addFaqRow);
+
+  const form = el('form', {},
+    panel('Upcoming class dates', el('div', { class: 'panel-b', style: 'display:grid;gap:12px' },
+      sessionsBox,
+      el('div', {}, el('button', { class: 'mini-btn', type: 'button', onclick: () => addSessionRow() }, '+ Add class date')))),
+    panel('Course details & location', el('div', { class: 'panel-b' },
+      el('div', { class: 'settings-grid' },
+        field('Title', el('input', { class: 'input', name: 'title', value: c.title || '' }), 'field'),
+        field('Price per student', el('div', { class: 'money' }, el('span', {}, '$'), el('input', { class: 'input', name: 'price', inputmode: 'decimal', placeholder: '1500', value: Number.isInteger(c.priceCents) ? c.priceCents / 100 : '' })), 'field'),
+        field('Length (days)', el('input', { class: 'input', name: 'lengthDays', type: 'number', min: 1, max: 30, value: c.lengthDays || 3 }), 'field'),
+        field('Class size', el('input', { class: 'input', name: 'classSize', placeholder: '8–10 students', value: c.classSize || '' }), 'field'),
+        field('Daily hours', el('input', { class: 'input', name: 'dailyHours', placeholder: 'e.g. 10:00 AM – 6:00 PM', value: c.dailyHours || '' }), 'field'),
+        field('Studio / venue', el('input', { class: 'input', name: 'venue', value: c.venue || '' }), 'field'),
+        field('City', el('input', { class: 'input', name: 'city', value: c.city || '' }), 'field'),
+        field('Street address', el('input', { class: 'input', name: 'address', placeholder: 'Leave blank for TBA', value: c.address || '' }), 'field'),
+        field('Parking', el('input', { class: 'input', name: 'parking', placeholder: 'e.g. Free lot on-site', value: c.parking || '' }), 'field'),
+        field('Requirements', el('input', { class: 'input', name: 'requirements', placeholder: 'e.g. Open to all levels', value: c.requirements || '' }), 'field'),
+        field('What to bring', el('input', { class: 'input', name: 'bring', placeholder: 'e.g. Notebook, headphones', value: c.bring || '' }), 'field'),
+        field('What\'s included', el('input', { class: 'input', name: 'included', placeholder: 'e.g. Lunch, studio multitracks', value: c.included || '' }), 'field')))),
+    panel('Equipment & policies', el('div', { class: 'panel-b settings-grid' },
+      field('Studio equipment (one per line)', el('textarea', { class: 'input', name: 'gear', rows: 4, placeholder: 'SSL 4000G+\nNeve 1073...', value: (c.gear || []).join('\n') }), 'field'),
+      field('Policies (one per line)', el('textarea', { class: 'input', name: 'policies', rows: 4, value: (c.policies || []).join('\n') }), 'field'))),
+    panel('Course FAQ', el('div', { class: 'panel-b', style: 'display:grid;gap:12px' },
+      faqBox,
+      el('div', {}, el('button', { class: 'mini-btn', type: 'button', onclick: () => addFaqRow() }, '+ Add question')))),
+    el('div', { class: 'a-actions' }, el('button', { class: 'btn btn-primary', type: 'submit' }, 'Save course')));
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(form));
+    const sessions = [...sessionsBox.children].map(r => ({
+      start: $('[data-k="start"]', r).value,
+      end: $('[data-k="end"]', r).value,
+      seatsLeft: $('[data-k="seatsLeft"]', r).value,
+      note: $('[data-k="note"]', r).value,
+      full: $('[data-k="full"]', r).checked
+    })).filter(s => s.start);
+    const faq = [...faqBox.children].map(r => ({
+      q: $('[data-k="q"]', r).value,
+      a: $('[data-k="a"]', r).value
+    })).filter(f => f.q.trim());
+    const body = {
+      ...fd,
+      price: fd.price.trim() === '' ? null : fd.price.replace(/[$,\s]/g, ''),
+      gear: fd.gear.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
+      policies: fd.policies.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
+      sessions, faq
+    };
+    await call('/course', { method: 'PUT', body });
+    toast('Course saved'); renderCourse();
+  });
+
+  view.replaceChildren(
+    el('div', { class: 'a-head' },
+      el('div', {}, el('h1', {}, 'Recording course'), el('div', { class: 'sub' }, 'Dates, venue, pricing and FAQ shown on /course. Blank fields display as "To be announced".')),
+      el('a', { class: 'btn btn-sm', href: '/course', target: '_blank', rel: 'noopener' }, 'View /course →')),
+    form);
+}
+
 // ---------- settings ----------
 async function renderSettings() {
   const [s, creditStatus] = await Promise.all([call('/settings'), api('/api/credits/status').catch(() => null)]);
   settingsCache = s;
-  const rateField = (item, group) => field(`${item.name} (per ${item.unit})`,
-    el('div', { class: 'money' }, el('span', {}, '$'), el('input', { class: 'input', name: `${group}.${item.id}`, inputmode: 'decimal', placeholder: 'Not set', value: Number.isInteger(item.rateCents) ? item.rateCents / 100 : '' })), 'field');
+  const svcRow = (item, group, hasTurnaround) => el('div', { class: `svc-edit-row${hasTurnaround ? '' : ' no-turn'}` },
+    field(`${item.name} (per ${item.unit})`,
+      el('div', { class: 'money' }, el('span', {}, '$'), el('input', { class: 'input', name: `${group}.${item.id}.rate`, inputmode: 'decimal', placeholder: 'Custom quote', value: Number.isInteger(item.rateCents) ? item.rateCents / 100 : '' })), 'field'),
+    hasTurnaround ? field('Turnaround', el('input', { class: 'input', name: `${group}.${item.id}.turnaround`, placeholder: '3–5 days', value: item.turnaround || '' }), 'field') : null,
+    field('Short description', el('input', { class: 'input', name: `${group}.${item.id}.summary`, placeholder: 'Shown on / and /book', value: item.summary || '' }), 'field'));
   const form = el('form', {},
-    panel('Rates', el('div', { class: 'panel-b' },
-      el('div', { class: 'settings-grid' }, s.services.map(x => rateField(x, 'services')), s.addOns.map(x => rateField(x, 'addOns'))),
-      el('p', { class: 'help' }, 'Leave a rate blank to show [$RATE] on the site. Checkout only takes real payments once every chosen service has a rate and Stripe is connected.'))),
+    panel('Services & add-ons', el('div', { class: 'panel-b', style: 'display:grid;gap:14px' },
+      ...s.services.map(x => svcRow(x, 'services', true)),
+      el('div', { class: 'help', style: 'margin:4px 0 0;font-weight:600;color:var(--text-2)' }, 'Optional add-ons'),
+      ...s.addOns.map(x => svcRow(x, 'addOns', false)),
+      el('p', { class: 'help' }, 'Leave a rate blank to show "Custom quote" on the site. Stripe checkout activates once every chosen service has a rate and Stripe is connected.'))),
     panel('Payment', el('div', { class: 'panel-b settings-grid' },
       field('Deposit percent', el('input', { class: 'input', name: 'depositPercent', type: 'number', min: 10, max: 100, value: s.depositPercent }), 'field'),
       field('Dropbox file request link', el('input', { class: 'input', name: 'dropboxUrl', placeholder: 'https://www.dropbox.com/request/...', value: s.dropboxUrl.startsWith('[') ? '' : s.dropboxUrl }), 'field'))),
@@ -526,9 +616,11 @@ async function renderSettings() {
     e.preventDefault();
     const body = { services: {}, addOns: {}, loyalty: {} };
     for (const [k, v] of new FormData(form)) {
-      const [g, key] = k.split('.');
-      if (key && (g === 'services' || g === 'addOns')) body[g][key] = { rate: v.trim() === '' ? null : v.replace(/[$,\s]/g, '') };
-      else if (key && g === 'loyalty') body.loyalty[key] = v;
+      const [g, key, prop] = k.split('.');
+      if (prop && (g === 'services' || g === 'addOns')) {
+        body[g][key] ||= {};
+        body[g][key][prop] = prop === 'rate' ? (v.trim() === '' ? null : v.replace(/[$,\s]/g, '')) : v;
+      } else if (key && g === 'loyalty') body.loyalty[key] = v;
       else body[k] = v;
     }
     await call('/settings', { method: 'PUT', body });

@@ -1,8 +1,8 @@
 // Booking profile (unified single-view layout matching /course): services, add-ons, how it works, reviews, FAQ & quote builder.
-import { $, $$, el, api, icons, money } from './lib.js?v=26';
-import { initNav } from './nav.js?v=26';
-import { mountLoyaltyCard } from './loyalty-card.js?v=26';
-import { registerCleanup } from './router.js?v=26';
+import { $, $$, el, api, icons, money } from './lib.js?v=27';
+import { initNav } from './nav.js?v=27';
+import { mountLoyaltyCard } from './loyalty-card.js?v=27';
+import { registerCleanup } from './router.js?v=27';
 
 initNav();
 
